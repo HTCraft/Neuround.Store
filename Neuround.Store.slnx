@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Neuround.Store.Api/Neuround.Store.Api.csproj" />
+  <Project Path="Neuround.Store.Tests/Neuround.Store.Tests.csproj" />
+  <Project Path="Neuround.Store.Web/Neuround.Store.Web.csproj" />
+</Solution>

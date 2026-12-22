@@ -1,0 +1,185 @@
+﻿@inject IStringLocalizer<SharedResource> Localizer
+
+@{
+    ViewData["Title"] = Localizer["DashboardTitle"];
+}
+
+<div class="row">
+
+    <!-- Карточка 1 -->
+    <div class="col-lg-3 col-6">
+
+        <div class="small-box text-bg-primary">
+
+            <div class="inner">
+
+                <h3>—</h3>
+
+                <p>@Localizer["Users"]</p>
+
+            </div>
+
+            <div class="small-box-icon">
+                <i class="bi bi-people"></i>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Карточка 2 -->
+    <div class="col-lg-3 col-6">
+
+        <div class="small-box text-bg-success">
+
+            <div class="inner">
+
+                <h3>—</h3>
+
+                <p>@Localizer["ConfirmedAccounts"]</p>
+
+            </div>
+
+            <div class="small-box-icon">
+                <i class="bi bi-person-check"></i>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Карточка 3 -->
+    <div class="col-lg-3 col-6">
+
+        <div class="small-box text-bg-warning">
+
+            <div class="inner">
+
+                <h3>—</h3>
+
+                <p>@Localizer["ActiveSessions"]</p>
+
+            </div>
+
+            <div class="small-box-icon">
+                <i class="bi bi-key"></i>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Карточка 4 -->
+    <div class="col-lg-3 col-6">
+
+        <div class="small-box text-bg-danger">
+
+            <div class="inner">
+
+                <h3>—</h3>
+
+                <p>@Localizer["AuthenticationErrors"]</p>
+
+            </div>
+
+            <div class="small-box-icon">
+                <i class="bi bi-exclamation-triangle"></i>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<div class="row">
+
+    <!-- Информация о приложении -->
+    <div class="col-md-8">
+
+        <div class="card">
+
+            <div class="card-header">
+
+                <h3 class="card-title">
+                    <i class="bi bi-speedometer2 me-2"></i>
+                    @Localizer["WelcomeTitle"]
+                </h3>
+
+            </div>
+
+            <div class="card-body">
+
+                <p>
+                    @Localizer["DashboardRunning"]
+                </p>
+
+                <p>
+                    @Localizer["DashboardDescription"]
+                </p>
+
+                <div class="alert alert-info mb-0">
+
+                    <i class="bi bi-info-circle me-2"></i>
+
+                    @Localizer["ApiConnectionPending"]
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Состояние приложения -->
+    <div class="col-md-4">
+
+        <div class="card">
+
+            <div class="card-header">
+
+                <h3 class="card-title">
+                    @Localizer["SystemStatus"]
+                </h3>
+
+            </div>
+
+            <div class="card-body">
+
+                <div class="d-flex align-items-center mb-3">
+
+                    <i class="bi bi-check-circle-fill text-success me-2"></i>
+
+                    <span>@Localizer["WebRunning"]</span>
+
+                </div>
+
+                <div class="d-flex align-items-center mb-3">
+
+                    <i class="bi bi-clock text-secondary me-2"></i>
+
+                    <span>@Localizer["ApiNotConnected"]</span>
+
+                </div>
+
+                <div class="d-flex align-items-center">
+
+                    <i class="bi bi-database text-secondary me-2"></i>
+
+                    <span>@Localizer["StatisticsUnavailable"]</span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
