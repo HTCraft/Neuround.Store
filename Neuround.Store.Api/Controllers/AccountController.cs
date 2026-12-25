@@ -4,6 +4,7 @@ using Neuround.Store.Api.Contracts;
 using Neuround.Store.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Neuround.Store.Api.Authorization;
 
 namespace Neuround.Store.Api.Controllers;
 
@@ -24,6 +25,7 @@ public class AccountController : ControllerBase
     }
 
     [HttpGet("me")]
+    [PermissionAuthorize(PermissionNames.AccountRead)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -54,6 +56,7 @@ public class AccountController : ControllerBase
     }
 
     [HttpPut("username")]
+    [PermissionAuthorize(PermissionNames.AccountRead)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -97,6 +100,7 @@ public class AccountController : ControllerBase
     }
 
     [HttpPut("password")]
+    [PermissionAuthorize(PermissionNames.AccountRead)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]

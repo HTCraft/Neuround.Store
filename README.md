@@ -36,5 +36,14 @@ Generate and apply the SQL Server migrations before running database-backed test
 ```powershell
 dotnet restore Neuround.Store.slnx
 dotnet build Neuround.Store.slnx
-dotnet test Neuround.Store.Tests/Neuround.Store.Tests.csproj
+dotnet test Neuround.Store.Tests/Neuround.Store.Tests.csproj --tl:off
+dotnet run --project Neuround.Store.Api/Neuround.Store.Api.csproj
+dotnet run --project ./src/MyApp/MyApp.csproj
 ```
+
+## Close process
+
+Get-Process Neuround.Store.Api -ErrorAction SilentlyContinue | Stop-Process -Force
+
+dotnet test Neuround.Store.Tests/Neuround.Store.Tests.csproj \*> test.log
+Select-String -Path test.log -Pattern "$([char]27)" | Select-Object -First 10 | ForEach-Object { "$($_.LineNumber): " + $_.Line.Replace("$([char]27)", "<ESC>") }

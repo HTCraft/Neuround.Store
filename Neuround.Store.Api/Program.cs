@@ -10,6 +10,8 @@ using Microsoft.OpenApi;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Globalization;
+using Neuround.Store.Api.Authorization;
+using Microsoft.AspNetCore.Authorization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -41,8 +43,8 @@ builder.Services.AddRateLimiter(options =>
             context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
             _ => new FixedWindowRateLimiterOptions
             {
-                PermitLimit = 3,
-                Window = TimeSpan.FromHours(1),
+                PermitLimit = 10, //3,
+                Window = TimeSpan.FromMinutes(1), //TimeSpan.FromHours(1),
                 QueueLimit = 0,
                 AutoReplenishment = true
             }));
@@ -104,6 +106,11 @@ if (string.IsNullOrWhiteSpace(connectionString))
 builder.Services.AddDbContext<NeuroundStoreDbContext>(options =>
     options
         .UseSqlServer(connectionString));
+
+builder.Services.AddHttpContextAccessor();
+
+builder.Services.AddScoped<IAuditLogger, AuditLogger>();
+
 
 builder.Services.AddScoped<RegistrationService>();
 builder.Services.AddScoped<AuthenticationService>();
@@ -216,6 +223,13 @@ builder.Services
 
 builder.Services.AddAuthorization();
 
+builder.Services.AddSingleton<
+    IAuthorizationPolicyProvider,
+    PermissionPolicyProvider>();
+
+builder.Services.AddScoped<
+    IAuthorizationHandler,
+    PermissionAuthorizationHandler>();
 builder.Services.AddScoped<CurrentUserService>();
 
 builder.Services.AddScoped<AccountManagementService>();

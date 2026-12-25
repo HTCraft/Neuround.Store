@@ -22,6 +22,74 @@ namespace Neuround.Store.Api.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("Neuround.Store.Api.Entities.AuditLogEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("ActorRole")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<Guid?>("ActorUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CorrelationId")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("EntityId")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("EntityType")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("IpAddress")
+                        .HasMaxLength(45)
+                        .HasColumnType("nvarchar(45)");
+
+                    b.Property<string>("Metadata")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NewValues")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("OccurredAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("OldValues")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Result")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("UserAgent")
+                        .HasMaxLength(1024)
+                        .HasColumnType("nvarchar(1024)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Action");
+
+                    b.HasIndex("ActorUserId");
+
+                    b.HasIndex("CorrelationId");
+
+                    b.HasIndex("OccurredAtUtc");
+
+                    b.ToTable("AuditLogs", (string)null);
+                });
+
             modelBuilder.Entity("Neuround.Store.Api.Entities.EmailVerificationCode", b =>
                 {
                     b.Property<Guid>("Id")
@@ -56,7 +124,200 @@ namespace Neuround.Store.Api.Migrations
 
                     b.HasIndex("UserAccountId");
 
-                    b.ToTable("EmailVerificationCodes");
+                    b.ToTable("EmailVerificationCodes", (string)null);
+                });
+
+            modelBuilder.Entity("Neuround.Store.Api.Entities.Permission", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("NormalizedName")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NormalizedName")
+                        .IsUnique();
+
+                    b.ToTable("Permissions", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("20000000-0000-0000-0000-000000000001"),
+                            CreatedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "Read account information.",
+                            Name = "Account.Read",
+                            NormalizedName = "ACCOUNT.READ"
+                        },
+                        new
+                        {
+                            Id = new Guid("20000000-0000-0000-0000-000000000002"),
+                            CreatedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "Update account information.",
+                            Name = "Account.Update",
+                            NormalizedName = "ACCOUNT.UPDATE"
+                        },
+                        new
+                        {
+                            Id = new Guid("20000000-0000-0000-0000-000000000003"),
+                            CreatedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "Change account password.",
+                            Name = "Account.ChangePassword",
+                            NormalizedName = "ACCOUNT.CHANGEPASSWORD"
+                        },
+                        new
+                        {
+                            Id = new Guid("20000000-0000-0000-0000-000000000004"),
+                            CreatedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "Read user information.",
+                            Name = "Users.Read",
+                            NormalizedName = "USERS.READ"
+                        },
+                        new
+                        {
+                            Id = new Guid("20000000-0000-0000-0000-000000000005"),
+                            CreatedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "Block user accounts.",
+                            Name = "Users.Block",
+                            NormalizedName = "USERS.BLOCK"
+                        },
+                        new
+                        {
+                            Id = new Guid("20000000-0000-0000-0000-000000000006"),
+                            CreatedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "Unblock user accounts.",
+                            Name = "Users.Unblock",
+                            NormalizedName = "USERS.UNBLOCK"
+                        },
+                        new
+                        {
+                            Id = new Guid("20000000-0000-0000-0000-000000000007"),
+                            CreatedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "Manage user roles.",
+                            Name = "Users.ManageRoles",
+                            NormalizedName = "USERS.MANAGEROLES"
+                        },
+                        new
+                        {
+                            Id = new Guid("20000000-0000-0000-0000-000000000008"),
+                            CreatedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "Read content.",
+                            Name = "Content.Read",
+                            NormalizedName = "CONTENT.READ"
+                        },
+                        new
+                        {
+                            Id = new Guid("20000000-0000-0000-0000-000000000009"),
+                            CreatedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "Moderate content.",
+                            Name = "Content.Moderate",
+                            NormalizedName = "CONTENT.MODERATE"
+                        },
+                        new
+                        {
+                            Id = new Guid("20000000-0000-0000-0000-000000000010"),
+                            CreatedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "Read support requests.",
+                            Name = "Support.Read",
+                            NormalizedName = "SUPPORT.READ"
+                        },
+                        new
+                        {
+                            Id = new Guid("20000000-0000-0000-0000-000000000011"),
+                            CreatedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "Update support requests.",
+                            Name = "Support.Update",
+                            NormalizedName = "SUPPORT.UPDATE"
+                        },
+                        new
+                        {
+                            Id = new Guid("20000000-0000-0000-0000-000000000012"),
+                            CreatedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "Read operational information.",
+                            Name = "Operations.Read",
+                            NormalizedName = "OPERATIONS.READ"
+                        },
+                        new
+                        {
+                            Id = new Guid("20000000-0000-0000-0000-000000000013"),
+                            CreatedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "Execute operational actions.",
+                            Name = "Operations.Execute",
+                            NormalizedName = "OPERATIONS.EXECUTE"
+                        },
+                        new
+                        {
+                            Id = new Guid("20000000-0000-0000-0000-000000000014"),
+                            CreatedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "Read workflows.",
+                            Name = "Workflows.Read",
+                            NormalizedName = "WORKFLOWS.READ"
+                        },
+                        new
+                        {
+                            Id = new Guid("20000000-0000-0000-0000-000000000015"),
+                            CreatedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "Create workflows.",
+                            Name = "Workflows.Create",
+                            NormalizedName = "WORKFLOWS.CREATE"
+                        },
+                        new
+                        {
+                            Id = new Guid("20000000-0000-0000-0000-000000000016"),
+                            CreatedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "Update workflows.",
+                            Name = "Workflows.Update",
+                            NormalizedName = "WORKFLOWS.UPDATE"
+                        },
+                        new
+                        {
+                            Id = new Guid("20000000-0000-0000-0000-000000000017"),
+                            CreatedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "Read financial information.",
+                            Name = "Finance.Read",
+                            NormalizedName = "FINANCE.READ"
+                        },
+                        new
+                        {
+                            Id = new Guid("20000000-0000-0000-0000-000000000018"),
+                            CreatedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "Create financial records.",
+                            Name = "Finance.Create",
+                            NormalizedName = "FINANCE.CREATE"
+                        },
+                        new
+                        {
+                            Id = new Guid("20000000-0000-0000-0000-000000000019"),
+                            CreatedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "Update financial records.",
+                            Name = "Finance.Update",
+                            NormalizedName = "FINANCE.UPDATE"
+                        },
+                        new
+                        {
+                            Id = new Guid("20000000-0000-0000-0000-000000000020"),
+                            CreatedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "Read audit logs.",
+                            Name = "AuditLogs.Read",
+                            NormalizedName = "AUDITLOGS.READ"
+                        });
                 });
 
             modelBuilder.Entity("Neuround.Store.Api.Entities.RefreshToken", b =>
@@ -101,7 +362,377 @@ namespace Neuround.Store.Api.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("RefreshTokens");
+                    b.ToTable("RefreshTokens", (string)null);
+                });
+
+            modelBuilder.Entity("Neuround.Store.Api.Entities.Role", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<bool>("IsSystem")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("NormalizedName")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NormalizedName")
+                        .IsUnique();
+
+                    b.ToTable("Roles", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("10000000-0000-0000-0000-000000000001"),
+                            CreatedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "Full system administration.",
+                            IsSystem = true,
+                            Name = "Administrator",
+                            NormalizedName = "ADMINISTRATOR"
+                        },
+                        new
+                        {
+                            Id = new Guid("10000000-0000-0000-0000-000000000002"),
+                            CreatedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "Standard user account.",
+                            IsSystem = true,
+                            Name = "User",
+                            NormalizedName = "USER"
+                        },
+                        new
+                        {
+                            Id = new Guid("10000000-0000-0000-0000-000000000003"),
+                            CreatedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "User and content moderation.",
+                            IsSystem = true,
+                            Name = "Moderator",
+                            NormalizedName = "MODERATOR"
+                        },
+                        new
+                        {
+                            Id = new Guid("10000000-0000-0000-0000-000000000004"),
+                            CreatedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "User support operations.",
+                            IsSystem = true,
+                            Name = "Support",
+                            NormalizedName = "SUPPORT"
+                        },
+                        new
+                        {
+                            Id = new Guid("10000000-0000-0000-0000-000000000005"),
+                            CreatedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "Operational system activities.",
+                            IsSystem = true,
+                            Name = "Operator",
+                            NormalizedName = "OPERATOR"
+                        },
+                        new
+                        {
+                            Id = new Guid("10000000-0000-0000-0000-000000000006"),
+                            CreatedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "Workflow management.",
+                            IsSystem = true,
+                            Name = "Manager",
+                            NormalizedName = "MANAGER"
+                        },
+                        new
+                        {
+                            Id = new Guid("10000000-0000-0000-0000-000000000007"),
+                            CreatedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "Financial and accounting operations.",
+                            IsSystem = true,
+                            Name = "Accountant",
+                            NormalizedName = "ACCOUNTANT"
+                        },
+                        new
+                        {
+                            Id = new Guid("10000000-0000-0000-0000-000000000008"),
+                            CreatedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "Read-only access to audit records.",
+                            IsSystem = true,
+                            Name = "Auditor",
+                            NormalizedName = "AUDITOR"
+                        });
+                });
+
+            modelBuilder.Entity("Neuround.Store.Api.Entities.RolePermission", b =>
+                {
+                    b.Property<Guid>("RoleId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("PermissionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("AssignedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("RoleId", "PermissionId");
+
+                    b.HasIndex("PermissionId");
+
+                    b.ToTable("RolePermissions", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            RoleId = new Guid("10000000-0000-0000-0000-000000000001"),
+                            PermissionId = new Guid("20000000-0000-0000-0000-000000000001"),
+                            AssignedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            RoleId = new Guid("10000000-0000-0000-0000-000000000001"),
+                            PermissionId = new Guid("20000000-0000-0000-0000-000000000002"),
+                            AssignedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            RoleId = new Guid("10000000-0000-0000-0000-000000000001"),
+                            PermissionId = new Guid("20000000-0000-0000-0000-000000000003"),
+                            AssignedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            RoleId = new Guid("10000000-0000-0000-0000-000000000001"),
+                            PermissionId = new Guid("20000000-0000-0000-0000-000000000004"),
+                            AssignedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            RoleId = new Guid("10000000-0000-0000-0000-000000000001"),
+                            PermissionId = new Guid("20000000-0000-0000-0000-000000000005"),
+                            AssignedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            RoleId = new Guid("10000000-0000-0000-0000-000000000001"),
+                            PermissionId = new Guid("20000000-0000-0000-0000-000000000006"),
+                            AssignedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            RoleId = new Guid("10000000-0000-0000-0000-000000000001"),
+                            PermissionId = new Guid("20000000-0000-0000-0000-000000000007"),
+                            AssignedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            RoleId = new Guid("10000000-0000-0000-0000-000000000001"),
+                            PermissionId = new Guid("20000000-0000-0000-0000-000000000008"),
+                            AssignedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            RoleId = new Guid("10000000-0000-0000-0000-000000000001"),
+                            PermissionId = new Guid("20000000-0000-0000-0000-000000000009"),
+                            AssignedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            RoleId = new Guid("10000000-0000-0000-0000-000000000001"),
+                            PermissionId = new Guid("20000000-0000-0000-0000-000000000010"),
+                            AssignedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            RoleId = new Guid("10000000-0000-0000-0000-000000000001"),
+                            PermissionId = new Guid("20000000-0000-0000-0000-000000000011"),
+                            AssignedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            RoleId = new Guid("10000000-0000-0000-0000-000000000001"),
+                            PermissionId = new Guid("20000000-0000-0000-0000-000000000012"),
+                            AssignedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            RoleId = new Guid("10000000-0000-0000-0000-000000000001"),
+                            PermissionId = new Guid("20000000-0000-0000-0000-000000000013"),
+                            AssignedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            RoleId = new Guid("10000000-0000-0000-0000-000000000001"),
+                            PermissionId = new Guid("20000000-0000-0000-0000-000000000014"),
+                            AssignedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            RoleId = new Guid("10000000-0000-0000-0000-000000000001"),
+                            PermissionId = new Guid("20000000-0000-0000-0000-000000000015"),
+                            AssignedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            RoleId = new Guid("10000000-0000-0000-0000-000000000001"),
+                            PermissionId = new Guid("20000000-0000-0000-0000-000000000016"),
+                            AssignedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            RoleId = new Guid("10000000-0000-0000-0000-000000000001"),
+                            PermissionId = new Guid("20000000-0000-0000-0000-000000000017"),
+                            AssignedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            RoleId = new Guid("10000000-0000-0000-0000-000000000001"),
+                            PermissionId = new Guid("20000000-0000-0000-0000-000000000018"),
+                            AssignedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            RoleId = new Guid("10000000-0000-0000-0000-000000000001"),
+                            PermissionId = new Guid("20000000-0000-0000-0000-000000000019"),
+                            AssignedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            RoleId = new Guid("10000000-0000-0000-0000-000000000001"),
+                            PermissionId = new Guid("20000000-0000-0000-0000-000000000020"),
+                            AssignedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            RoleId = new Guid("10000000-0000-0000-0000-000000000002"),
+                            PermissionId = new Guid("20000000-0000-0000-0000-000000000001"),
+                            AssignedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            RoleId = new Guid("10000000-0000-0000-0000-000000000002"),
+                            PermissionId = new Guid("20000000-0000-0000-0000-000000000002"),
+                            AssignedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            RoleId = new Guid("10000000-0000-0000-0000-000000000002"),
+                            PermissionId = new Guid("20000000-0000-0000-0000-000000000003"),
+                            AssignedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            RoleId = new Guid("10000000-0000-0000-0000-000000000003"),
+                            PermissionId = new Guid("20000000-0000-0000-0000-000000000004"),
+                            AssignedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            RoleId = new Guid("10000000-0000-0000-0000-000000000003"),
+                            PermissionId = new Guid("20000000-0000-0000-0000-000000000005"),
+                            AssignedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            RoleId = new Guid("10000000-0000-0000-0000-000000000003"),
+                            PermissionId = new Guid("20000000-0000-0000-0000-000000000006"),
+                            AssignedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            RoleId = new Guid("10000000-0000-0000-0000-000000000003"),
+                            PermissionId = new Guid("20000000-0000-0000-0000-000000000008"),
+                            AssignedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            RoleId = new Guid("10000000-0000-0000-0000-000000000003"),
+                            PermissionId = new Guid("20000000-0000-0000-0000-000000000009"),
+                            AssignedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            RoleId = new Guid("10000000-0000-0000-0000-000000000004"),
+                            PermissionId = new Guid("20000000-0000-0000-0000-000000000004"),
+                            AssignedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            RoleId = new Guid("10000000-0000-0000-0000-000000000004"),
+                            PermissionId = new Guid("20000000-0000-0000-0000-000000000010"),
+                            AssignedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            RoleId = new Guid("10000000-0000-0000-0000-000000000004"),
+                            PermissionId = new Guid("20000000-0000-0000-0000-000000000011"),
+                            AssignedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            RoleId = new Guid("10000000-0000-0000-0000-000000000005"),
+                            PermissionId = new Guid("20000000-0000-0000-0000-000000000012"),
+                            AssignedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            RoleId = new Guid("10000000-0000-0000-0000-000000000005"),
+                            PermissionId = new Guid("20000000-0000-0000-0000-000000000013"),
+                            AssignedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            RoleId = new Guid("10000000-0000-0000-0000-000000000006"),
+                            PermissionId = new Guid("20000000-0000-0000-0000-000000000014"),
+                            AssignedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            RoleId = new Guid("10000000-0000-0000-0000-000000000006"),
+                            PermissionId = new Guid("20000000-0000-0000-0000-000000000015"),
+                            AssignedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            RoleId = new Guid("10000000-0000-0000-0000-000000000006"),
+                            PermissionId = new Guid("20000000-0000-0000-0000-000000000016"),
+                            AssignedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            RoleId = new Guid("10000000-0000-0000-0000-000000000007"),
+                            PermissionId = new Guid("20000000-0000-0000-0000-000000000017"),
+                            AssignedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            RoleId = new Guid("10000000-0000-0000-0000-000000000007"),
+                            PermissionId = new Guid("20000000-0000-0000-0000-000000000018"),
+                            AssignedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            RoleId = new Guid("10000000-0000-0000-0000-000000000007"),
+                            PermissionId = new Guid("20000000-0000-0000-0000-000000000019"),
+                            AssignedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            RoleId = new Guid("10000000-0000-0000-0000-000000000008"),
+                            PermissionId = new Guid("20000000-0000-0000-0000-000000000020"),
+                            AssignedAtUtc = new DateTime(2026, 12, 23, 0, 0, 0, 0, DateTimeKind.Utc)
+                        });
                 });
 
             modelBuilder.Entity("Neuround.Store.Api.Entities.UserAccount", b =>
@@ -111,6 +742,9 @@ namespace Neuround.Store.Api.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedAtUtc")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Email")
@@ -159,7 +793,40 @@ namespace Neuround.Store.Api.Migrations
                     b.HasIndex("NormalizedUserName")
                         .IsUnique();
 
-                    b.ToTable("UserAccounts");
+                    b.ToTable("UserAccounts", (string)null);
+                });
+
+            modelBuilder.Entity("Neuround.Store.Api.Entities.UserRole", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("RoleId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("AssignedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("AssignedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("UserId", "RoleId");
+
+                    b.HasIndex("AssignedByUserId");
+
+                    b.HasIndex("RoleId");
+
+                    b.ToTable("UserRoles", (string)null);
+                });
+
+            modelBuilder.Entity("Neuround.Store.Api.Entities.AuditLogEntry", b =>
+                {
+                    b.HasOne("Neuround.Store.Api.Entities.UserAccount", "ActorUser")
+                        .WithMany()
+                        .HasForeignKey("ActorUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("ActorUser");
                 });
 
             modelBuilder.Entity("Neuround.Store.Api.Entities.EmailVerificationCode", b =>
@@ -191,11 +858,63 @@ namespace Neuround.Store.Api.Migrations
                     b.Navigation("UserAccount");
                 });
 
+            modelBuilder.Entity("Neuround.Store.Api.Entities.RolePermission", b =>
+                {
+                    b.HasOne("Neuround.Store.Api.Entities.Permission", "Permission")
+                        .WithMany("RolePermissions")
+                        .HasForeignKey("PermissionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Neuround.Store.Api.Entities.Role", "Role")
+                        .WithMany("RolePermissions")
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Permission");
+
+                    b.Navigation("Role");
+                });
+
+            modelBuilder.Entity("Neuround.Store.Api.Entities.UserRole", b =>
+                {
+                    b.HasOne("Neuround.Store.Api.Entities.Role", "Role")
+                        .WithMany("UserRoles")
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Neuround.Store.Api.Entities.UserAccount", "UserAccount")
+                        .WithMany("UserRoles")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Role");
+
+                    b.Navigation("UserAccount");
+                });
+
+            modelBuilder.Entity("Neuround.Store.Api.Entities.Permission", b =>
+                {
+                    b.Navigation("RolePermissions");
+                });
+
+            modelBuilder.Entity("Neuround.Store.Api.Entities.Role", b =>
+                {
+                    b.Navigation("RolePermissions");
+
+                    b.Navigation("UserRoles");
+                });
+
             modelBuilder.Entity("Neuround.Store.Api.Entities.UserAccount", b =>
                 {
                     b.Navigation("EmailVerificationCodes");
 
                     b.Navigation("RefreshTokens");
+
+                    b.Navigation("UserRoles");
                 });
 #pragma warning restore 612, 618
         }

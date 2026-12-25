@@ -18,6 +18,7 @@ public class UserAccount
 
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
 
+    public DateTime? DeletedAtUtc { get; set; }
     public DateTime? LastLoginAtUtc { get; set; }
 
     public int FailedLoginAttempts { get; set; } = 0;
@@ -29,4 +30,7 @@ public class UserAccount
 
     public ICollection<RefreshToken> RefreshTokens { get; set; }
     = new List<RefreshToken>();
+
+    public ICollection<UserRole> UserRoles { get; set; }
+    = new List<UserRole>();
 }

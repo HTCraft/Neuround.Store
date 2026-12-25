@@ -1,3 +1,4 @@
+
 using Neuround.Store.Api.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,6 +17,16 @@ public class NeuroundStoreDbContext : DbContext
         => Set<EmailVerificationCode>();
 
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+
+    public DbSet<Role> Roles => Set<Role>();
+
+    public DbSet<Permission> Permissions => Set<Permission>();
+
+    public DbSet<UserRole> UserRoles => Set<UserRole>();
+
+    public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
+
+    public DbSet<AuditLogEntry> AuditLogs => Set<AuditLogEntry>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -51,6 +62,11 @@ public class NeuroundStoreDbContext : DbContext
             entity.Property(user => user.LockoutEndUtc)
                 .IsRequired(false);
 
+            entity.Property(user => user.DeletedAtUtc)
+                .IsRequired(false);
+
+            entity.HasQueryFilter(user => user.DeletedAtUtc == null);
+
             entity.HasIndex(user => user.NormalizedEmail)
                 .IsUnique();
 
@@ -84,11 +100,12 @@ public class NeuroundStoreDbContext : DbContext
             entity.HasIndex(code => code.UserAccountId);
 
             entity.HasIndex(code => code.ExpiresAtUtc);
+
+            entity.HasQueryFilter(code => code.UserAccount.DeletedAtUtc == null);
         });
 
         modelBuilder.Entity<RefreshToken>(entity =>
         {
-
             entity.HasKey(token => token.Id);
 
             entity.Property(token => token.TokenHash)
@@ -125,6 +142,167 @@ public class NeuroundStoreDbContext : DbContext
             entity.HasIndex(token => token.UserId);
 
             entity.HasIndex(token => token.ExpiresAtUtc);
+
+            entity.HasQueryFilter(token => token.UserAccount.DeletedAtUtc == null);
         });
+
+        modelBuilder.Entity<Role>(entity =>
+        {
+            entity.HasKey(role => role.Id);
+
+            entity.Property(role => role.Name)
+                .IsRequired()
+                .HasMaxLength(64);
+
+            entity.Property(role => role.NormalizedName)
+                .IsRequired()
+                .HasMaxLength(64);
+
+            entity.Property(role => role.Description)
+                .HasMaxLength(256);
+
+            entity.Property(role => role.IsSystem)
+                .IsRequired()
+                .HasDefaultValue(false);
+
+            entity.Property(role => role.CreatedAtUtc)
+                .IsRequired();
+
+            entity.HasIndex(role => role.NormalizedName)
+                .IsUnique();
+        });
+
+        modelBuilder.Entity<Permission>(entity =>
+        {
+            entity.HasKey(permission => permission.Id);
+
+            entity.Property(permission => permission.Name)
+                .IsRequired()
+                .HasMaxLength(128);
+
+            entity.Property(permission => permission.NormalizedName)
+                .IsRequired()
+                .HasMaxLength(128);
+
+            entity.Property(permission => permission.Description)
+                .HasMaxLength(256);
+
+            entity.Property(permission => permission.CreatedAtUtc)
+                .IsRequired();
+
+            entity.HasIndex(permission => permission.NormalizedName)
+                .IsUnique();
+        });
+
+        modelBuilder.Entity<UserRole>(entity =>
+        {
+            entity.HasKey(userRole => new
+            {
+                userRole.UserId,
+                userRole.RoleId
+            });
+
+            entity.Property(userRole => userRole.AssignedAtUtc)
+                .IsRequired();
+
+            entity.HasOne(userRole => userRole.UserAccount)
+                .WithMany(user => user.UserRoles)
+                .HasForeignKey(userRole => userRole.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(userRole => userRole.Role)
+                .WithMany(role => role.UserRoles)
+                .HasForeignKey(userRole => userRole.RoleId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(userRole => userRole.RoleId);
+
+            entity.HasIndex(userRole => userRole.AssignedByUserId);
+
+            entity.HasQueryFilter(userRole => userRole.UserAccount.DeletedAtUtc == null);
+        });
+
+        modelBuilder.Entity<RolePermission>(entity =>
+        {
+            entity.HasKey(rolePermission => new
+            {
+                rolePermission.RoleId,
+                rolePermission.PermissionId
+            });
+
+            entity.Property(rolePermission => rolePermission.AssignedAtUtc)
+                .IsRequired();
+
+            entity.HasOne(rolePermission => rolePermission.Role)
+                .WithMany(role => role.RolePermissions)
+                .HasForeignKey(rolePermission => rolePermission.RoleId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(rolePermission => rolePermission.Permission)
+                .WithMany(permission => permission.RolePermissions)
+                .HasForeignKey(rolePermission => rolePermission.PermissionId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(rolePermission => rolePermission.PermissionId);
+        });
+
+        modelBuilder.Entity<AuditLogEntry>(entity =>
+        {
+            entity.HasKey(audit => audit.Id);
+
+            entity.Property(audit => audit.ActorRole)
+                .HasMaxLength(128);
+
+            entity.Property(audit => audit.Action)
+                .IsRequired()
+                .HasMaxLength(128);
+
+            entity.Property(audit => audit.EntityType)
+                .HasMaxLength(128);
+
+            entity.Property(audit => audit.EntityId)
+                .HasMaxLength(256);
+
+            entity.Property(audit => audit.OldValues)
+                .HasColumnType("nvarchar(max)");
+
+            entity.Property(audit => audit.NewValues)
+                .HasColumnType("nvarchar(max)");
+
+            entity.Property(audit => audit.Result)
+                .IsRequired()
+                .HasMaxLength(32);
+
+            entity.Property(audit => audit.OccurredAtUtc)
+                .IsRequired();
+
+            entity.Property(audit => audit.IpAddress)
+                .HasMaxLength(45);
+
+            entity.Property(audit => audit.UserAgent)
+                .HasMaxLength(1024);
+
+            entity.Property(audit => audit.CorrelationId)
+                .HasMaxLength(128);
+
+            entity.Property(audit => audit.Metadata)
+                .HasColumnType("nvarchar(max)");
+
+            entity.HasOne(audit => audit.ActorUser)
+                .WithMany()
+                .HasForeignKey(audit => audit.ActorUserId)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(audit => audit.ActorUserId);
+
+            entity.HasIndex(audit => audit.OccurredAtUtc);
+
+            entity.HasIndex(audit => audit.Action);
+
+            entity.HasIndex(audit => audit.CorrelationId);
+        });
+
+        RolePermissionSeeder.Seed(modelBuilder);
     }
 }
