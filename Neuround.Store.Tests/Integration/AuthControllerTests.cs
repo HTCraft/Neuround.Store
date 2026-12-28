@@ -55,7 +55,7 @@ public class AuthControllerTests
         using var factory = new NeuroundStoreWebApplicationFactory();
         using var client = factory.CreateClient();
 
-        
+
         string email = $"{Guid.NewGuid():N}@example.com";
         const string password = "ValidPassword123!";
 
@@ -330,7 +330,7 @@ public class AuthControllerTests
         using var client = factory.CreateClient();
 
         var uniqueId = Guid.NewGuid().ToString("N");
-        var email = $"verified-resend-{uniqueId}@example.com";   
+        var email = $"verified-resend-{uniqueId}@example.com";
 
         var user = await CreateUserAsync(
             factory,
@@ -522,7 +522,7 @@ public class AuthControllerTests
 
         var request = new { };
 
-        for (var i = 0; i < 3; i++)
+        for (var i = 0; i < 10; i++)
         {
             var response = await client.PostAsJsonAsync(
                 "/api/v1/auth/register",

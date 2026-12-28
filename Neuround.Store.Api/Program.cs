@@ -111,7 +111,6 @@ builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddScoped<IAuditLogger, AuditLogger>();
 
-
 builder.Services.AddScoped<RegistrationService>();
 builder.Services.AddScoped<AuthenticationService>();
 builder.Services.AddScoped<JwtTokenService>();

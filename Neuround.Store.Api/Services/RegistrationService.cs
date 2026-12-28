@@ -1,9 +1,10 @@
+
+using Microsoft.Data.SqlClient;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Neuround.Store.Api.Contracts;
 using Neuround.Store.Api.Data;
 using Neuround.Store.Api.Entities;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Data.SqlClient;
 
 namespace Neuround.Store.Api.Services;
 
@@ -28,11 +29,13 @@ public class RegistrationService
         var normalizedUserName = NormalizeUserName(request.UserName);
 
         var emailExists = await _dbContext.UserAccounts
+            .IgnoreQueryFilters()
             .AnyAsync(
                 user => user.NormalizedEmail == normalizedEmail,
                 cancellationToken);
 
         var userNameExists = await _dbContext.UserAccounts
+            .IgnoreQueryFilters()
             .AnyAsync(
                 user => user.NormalizedUserName == normalizedUserName,
                 cancellationToken);
@@ -65,8 +68,10 @@ public class RegistrationService
         }
         catch (DbUpdateException exception)
             when (exception.InnerException is SqlException sqlException
-                  && (sqlException.Number == 2601 || sqlException.Number == 2627))
+                  && (sqlException.Number == 2601 ||
+                      sqlException.Number == 2627))
         {
+            _dbContext.Entry(user).State = EntityState.Detached;
             throw new RegistrationConflictException(
                 "Email or username is already registered.");
         }
@@ -99,3 +104,4 @@ public class RegistrationConflictException : Exception
     {
     }
 }
+

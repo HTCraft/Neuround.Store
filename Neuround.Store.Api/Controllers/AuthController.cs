@@ -1,4 +1,7 @@
+
+using System.Text.Json;
 using Neuround.Store.Api.Contracts;
+using Neuround.Store.Api.Entities;
 using Neuround.Store.Api.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -13,17 +16,20 @@ public class AuthController : ControllerBase
     private readonly EmailVerificationService _emailVerificationService;
     private readonly AuthenticationService _authenticationService;
     private readonly RefreshTokenService _refreshTokenService;
+    private readonly IAuditLogger _auditLogger;
 
     public AuthController(
         RegistrationService registrationService,
         EmailVerificationService emailVerificationService,
         AuthenticationService authenticationService,
-        RefreshTokenService refreshTokenService)
+        RefreshTokenService refreshTokenService,
+        IAuditLogger auditLogger)
     {
         _registrationService = registrationService;
         _emailVerificationService = emailVerificationService;
         _authenticationService = authenticationService;
         _refreshTokenService = refreshTokenService;
+        _auditLogger = auditLogger;
     }
 
     [EnableRateLimiting("Registration")]
@@ -36,34 +42,63 @@ public class AuthController : ControllerBase
         [FromBody] RegisterRequest request,
         CancellationToken cancellationToken)
     {
+        RegisterResponse response;
+
         try
         {
-            var response = await _registrationService.RegisterAsync(
+            response = await _registrationService.RegisterAsync(
                 request,
                 cancellationToken);
+        }
+        catch (RegistrationConflictException exception)
+        {
+            await WriteAuditAsync(
+                "Authentication.Register",
+                "Failure",
+                metadata: new { Reason = "RegistrationConflict" });
 
+            return Conflict(new
+            {
+                message = exception.Message
+            });
+        }
+
+        await WriteAuditAsync(
+            "Authentication.Register",
+            "Success",
+            response.UserId,
+            actorUserId: response.UserId);
+
+        try
+        {
             await _emailVerificationService.SendVerificationCodeAsync(
                 response.UserId,
                 response.Email,
                 cancellationToken);
 
+            await WriteAuditAsync(
+                "Authentication.SendVerificationCode",
+                "Success",
+                response.UserId,
+                actorUserId: response.UserId);
+
             return Accepted(response);
         }
         catch (EmailDeliveryException)
         {
+            await WriteAuditAsync(
+                "Authentication.SendVerificationCode",
+                "Failure",
+                response.UserId,
+                new { Reason = "EmailDeliveryFailed" },
+                actorUserId: response.UserId);
+
             return StatusCode(
                 StatusCodes.Status503ServiceUnavailable,
                 new
                 {
                     message = "Your account was created, but the verification email could not be sent. Please request a new code."
                 });
-        }
-        catch (RegistrationConflictException exception)
-        {
-            return Conflict(new
-            {
-                message = exception.Message
-            });
         }
     }
 
@@ -83,6 +118,12 @@ public class AuthController : ControllerBase
         switch (result)
         {
             case EmailVerificationResult.Success:
+                await WriteAuditAsync(
+                    "Authentication.VerifyEmail",
+                    "Success",
+                    request.UserId,
+                    actorUserId: request.UserId);
+
                 return Ok(new VerifyEmailResponse
                 {
                     IsEmailVerified = true,
@@ -90,6 +131,12 @@ public class AuthController : ControllerBase
                 });
 
             case EmailVerificationResult.AlreadyVerified:
+                await WriteAuditAsync(
+                    "Authentication.VerifyEmail",
+                    "AlreadyVerified",
+                    request.UserId,
+                    actorUserId: request.UserId);
+
                 return Ok(new VerifyEmailResponse
                 {
                     IsEmailVerified = true,
@@ -97,30 +144,64 @@ public class AuthController : ControllerBase
                 });
 
             case EmailVerificationResult.UserNotFound:
+                await WriteAuditAsync(
+                    "Authentication.VerifyEmail",
+                    "Failure",
+                    request.UserId,
+                    new { Reason = "UserNotFound" });
+
                 return NotFound(new
                 {
                     message = "User account was not found."
                 });
 
             case EmailVerificationResult.Expired:
+                await WriteAuditAsync(
+                    "Authentication.VerifyEmail",
+                    "Failure",
+                    request.UserId,
+                    new { Reason = "CodeExpired" },
+                    actorUserId: request.UserId);
+
                 return BadRequest(new
                 {
                     message = "Verification code has expired."
                 });
 
             case EmailVerificationResult.AttemptsExceeded:
+                await WriteAuditAsync(
+                    "Authentication.VerifyEmail",
+                    "Failure",
+                    request.UserId,
+                    new { Reason = "AttemptsExceeded" },
+                    actorUserId: request.UserId);
+
                 return BadRequest(new
                 {
                     message = "Maximum verification attempts exceeded. Request a new code."
                 });
 
             case EmailVerificationResult.NoActiveCode:
+                await WriteAuditAsync(
+                    "Authentication.VerifyEmail",
+                    "Failure",
+                    request.UserId,
+                    new { Reason = "NoActiveCode" },
+                    actorUserId: request.UserId);
+
                 return BadRequest(new
                 {
                     message = "No active verification code found."
                 });
 
             default:
+                await WriteAuditAsync(
+                    "Authentication.VerifyEmail",
+                    "Failure",
+                    request.UserId,
+                    new { Reason = "InvalidCode" },
+                    actorUserId: request.UserId);
+
                 return BadRequest(new
                 {
                     message = "Invalid verification code."
@@ -142,6 +223,11 @@ public class AuthController : ControllerBase
                 request.UserId,
                 cancellationToken);
 
+            await WriteAuditAsync(
+                "Authentication.ResendCode",
+                "Processed",
+                request.UserId);
+
             return Accepted(new
             {
                 message = "If the account exists and requires verification, a new code will be sent."
@@ -149,6 +235,12 @@ public class AuthController : ControllerBase
         }
         catch (EmailDeliveryException)
         {
+            await WriteAuditAsync(
+                "Authentication.ResendCode",
+                "Failure",
+                request.UserId,
+                new { Reason = "EmailDeliveryFailed" });
+
             return StatusCode(
                 StatusCodes.Status503ServiceUnavailable,
                 new
@@ -231,15 +323,46 @@ public class AuthController : ControllerBase
 
         if (!result)
         {
+            await WriteAuditAsync(
+                "Authentication.Logout",
+                "Failure",
+                metadata: new { Reason = "InvalidRefreshToken" });
+
             return Unauthorized(new
             {
                 message = "Invalid refresh token."
             });
         }
 
+        await WriteAuditAsync(
+            "Authentication.Logout",
+            "Success",
+            entityType: "RefreshTokenFamily");
+
         return Ok(new
         {
             message = "Successfully logged out."
+        });
+    }
+
+    private Task WriteAuditAsync(
+        string action,
+        string result,
+        Guid? entityId = null,
+        object? metadata = null,
+        string entityType = "UserAccount",
+        Guid? actorUserId = null)
+    {
+        return _auditLogger.WriteLogAsync(new AuditLogEntry
+        {
+            Action = action,
+            Result = result,
+            EntityType = entityType,
+            EntityId = entityId?.ToString(),
+            Metadata = metadata is null
+                ? null
+                : JsonSerializer.Serialize(metadata),
+            ActorUserId = actorUserId
         });
     }
 }

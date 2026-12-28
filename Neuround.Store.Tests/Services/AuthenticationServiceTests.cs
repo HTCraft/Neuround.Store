@@ -313,4 +313,12 @@ public class AuthenticationServiceTests
         Assert.Equal(1, user.FailedLoginAttempts);
         Assert.Null(user.LockoutEndUtc);
     }
+    private sealed class TestAuditLogger : IAuditLogger
+    {
+        public Task WriteLogAsync(AuditLogEntry entry)
+        {
+            return Task.CompletedTask;
+        }
+    }
 }
+

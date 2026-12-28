@@ -1,4 +1,5 @@
 
+using System.Text.Json;
 using Neuround.Store.Api.Contracts;
 using Neuround.Store.Api.Data;
 using Neuround.Store.Api.Entities;
@@ -10,6 +11,7 @@ namespace Neuround.Store.Api.Services;
 public class AuthenticationService
 {
     private const int MaxFailedLoginAttempts = 5;
+
     private static readonly TimeSpan LockoutDuration =
         TimeSpan.FromMinutes(15);
 
@@ -17,17 +19,20 @@ public class AuthenticationService
     private readonly IPasswordHasher<UserAccount> _passwordHasher;
     private readonly JwtTokenService _jwtTokenService;
     private readonly RefreshTokenService _refreshTokenService;
+    private readonly IAuditLogger _auditLogger;
 
     public AuthenticationService(
         NeuroundStoreDbContext dbContext,
         IPasswordHasher<UserAccount> passwordHasher,
         JwtTokenService jwtTokenService,
-        RefreshTokenService refreshTokenService)
+        RefreshTokenService refreshTokenService,
+        IAuditLogger auditLogger)
     {
         _dbContext = dbContext;
         _passwordHasher = passwordHasher;
         _jwtTokenService = jwtTokenService;
         _refreshTokenService = refreshTokenService;
+        _auditLogger = auditLogger;
     }
 
     public async Task<LoginResponse?> LoginAsync(
@@ -43,6 +48,11 @@ public class AuthenticationService
 
         if (user is null)
         {
+            await WriteAuditAsync(
+                "Authentication.Login",
+                "Failure",
+                metadata: new { Reason = "UserNotFound" });
+
             return null;
         }
 
@@ -50,6 +60,13 @@ public class AuthenticationService
 
         if (user.LockoutEndUtc > now)
         {
+            await WriteAuditAsync(
+                "Authentication.Login",
+                "Failure",
+                user.Id,
+                new { Reason = "AccountLocked" },
+                actorUserId: user.Id);
+
             return null;
         }
 
@@ -75,18 +92,38 @@ public class AuthenticationService
 
             await _dbContext.SaveChangesAsync(cancellationToken);
 
+            await WriteAuditAsync(
+                "Authentication.Login",
+                "Failure",
+                user.Id,
+                new
+                {
+                    Reason = "InvalidPassword",
+                    user.FailedLoginAttempts,
+                    IsLockedOut = user.LockoutEndUtc.HasValue
+                },
+                actorUserId: user.Id);
+
             return null;
         }
 
         if (!user.IsEmailVerified)
         {
+            await WriteAuditAsync(
+                "Authentication.Login",
+                "Failure",
+                user.Id,
+                new { Reason = "EmailNotVerified" },
+                actorUserId: user.Id);
+
             throw new EmailNotVerifiedException();
         }
 
         user.FailedLoginAttempts = 0;
         user.LockoutEndUtc = null;
 
-        if (passwordResult == PasswordVerificationResult.SuccessRehashNeeded)
+        if (passwordResult ==
+            PasswordVerificationResult.SuccessRehashNeeded)
         {
             user.PasswordHash = _passwordHasher.HashPassword(
                 user,
@@ -105,6 +142,12 @@ public class AuthenticationService
         _dbContext.RefreshTokens.Add(generatedRefreshToken.Entity);
 
         await _dbContext.SaveChangesAsync(cancellationToken);
+
+        await WriteAuditAsync(
+            "Authentication.Login",
+            "Success",
+            user.Id,
+            actorUserId: user.Id);
 
         return new LoginResponse
         {
@@ -131,11 +174,22 @@ public class AuthenticationService
             rotationResult.PlainTextToken is null ||
             rotationResult.User is null)
         {
+            await WriteAuditAsync(
+                "Authentication.Refresh",
+                "Failure",
+                metadata: new { Reason = "InvalidRefreshToken" });
+
             return null;
         }
 
         var accessToken = _jwtTokenService.CreateAccessToken(
             rotationResult.User);
+
+        await WriteAuditAsync(
+            "Authentication.Refresh",
+            "Success",
+            rotationResult.User.Id,
+            actorUserId: rotationResult.User.Id);
 
         return new RefreshResponse
         {
@@ -146,6 +200,26 @@ public class AuthenticationService
             RefreshTokenExpiresAtUtc =
                 rotationResult.RefreshToken.ExpiresAtUtc
         };
+    }
+
+    private Task WriteAuditAsync(
+        string action,
+        string result,
+        Guid? entityId = null,
+        object? metadata = null,
+        Guid? actorUserId = null)
+    {
+        return _auditLogger.WriteLogAsync(new AuditLogEntry
+        {
+            Action = action,
+            Result = result,
+            EntityType = "UserAccount",
+            EntityId = entityId?.ToString(),
+            ActorUserId = actorUserId,
+            Metadata = metadata is null
+                ? null
+                : JsonSerializer.Serialize(metadata)
+        });
     }
 }
 
