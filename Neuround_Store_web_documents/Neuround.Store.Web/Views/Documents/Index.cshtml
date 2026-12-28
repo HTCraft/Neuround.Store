@@ -1,0 +1,53 @@
+@model DocumentListPage
+@inject IStringLocalizer<SharedResource> Localizer
+@{ ViewData["Title"] = Localizer["Documents"].Value; }
+<div class="d-flex flex-wrap gap-2 mb-3">
+    @foreach (var kind in DocumentKinds.Types)
+    {
+        <a class="btn btn-primary btn-sm" asp-action="Edit" asp-route-type="@kind">+ @Localizer[kind]</a>
+    }
+</div>
+<div class="card">
+    <div class="card-header">
+        <form method="get" asp-action="Index" asp-antiforgery="false" class="d-flex flex-wrap gap-2">
+            <select class="form-select w-auto" name="type">
+                <option value="">@Localizer["AllTypes"]</option>
+                @foreach (var x in DocumentKinds.Types) { <option value="@x" selected="@(Model.Type == x)">@Localizer[x]</option> }
+            </select>
+            <select class="form-select w-auto" name="status">
+                <option value="">@Localizer["AllStatuses"]</option>
+                @foreach (var x in DocumentKinds.Statuses) { <option value="@x" selected="@(Model.Status == x)">@Localizer[x]</option> }
+            </select>
+            <button class="btn btn-outline-primary" type="submit">@Localizer["Find"]</button>
+            <a class="btn btn-outline-success ms-auto" asp-action="Journal" asp-route-type="@Model.Type" asp-route-status="@Model.Status">XLSX</a>
+        </form>
+    </div>
+    <div class="card-body table-responsive p-0">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>@Localizer["Number"]</th><th>@Localizer["Date"]</th><th>@Localizer["Type"]</th><th>@Localizer["Status"]</th><th>@Localizer["Warehouse"]</th></tr></thead>
+            <tbody>
+                @foreach (var d in Model.Data.Items)
+                {
+                    <tr>
+                        <td><a asp-action="Details" asp-route-id="@d.Id">@d.Number</a></td>
+                        <td>@d.DocumentDate.ToShortDateString()</td>
+                        <td>@Localizer[d.Type]</td>
+                        <td>@Localizer[d.Status]</td>
+                        <td>@Names.Get(Model.Names.Warehouses, d.WarehouseId)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer d-flex gap-2">
+        <span class="me-auto">@Localizer["Total"]: @Model.Data.Total</span>
+        @if (Model.Data.Page > 1)
+        {
+            <a class="btn btn-sm btn-outline-secondary" asp-action="Index" asp-route-page="@(Model.Data.Page - 1)" asp-route-type="@Model.Type" asp-route-status="@Model.Status">&larr;</a>
+        }
+        @if (Model.Data.Page * Model.Data.PageSize < Model.Data.Total)
+        {
+            <a class="btn btn-sm btn-outline-secondary" asp-action="Index" asp-route-page="@(Model.Data.Page + 1)" asp-route-type="@Model.Type" asp-route-status="@Model.Status">&rarr;</a>
+        }
+    </div>
+</div>

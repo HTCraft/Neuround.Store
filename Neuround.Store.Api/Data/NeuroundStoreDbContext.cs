@@ -1,6 +1,6 @@
-
 using Neuround.Store.Api.Entities;
 using Microsoft.EntityFrameworkCore;
+using Neuround.Store.Api.Inventory;
 
 namespace Neuround.Store.Api.Data;
 
@@ -27,6 +27,18 @@ public class NeuroundStoreDbContext : DbContext
     public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
 
     public DbSet<AuditLogEntry> AuditLogs => Set<AuditLogEntry>();
+
+    public DbSet<Product> Products => Set<Product>();
+    public DbSet<Category> Categories => Set<Category>();
+    public DbSet<MeasureUnit> MeasureUnits => Set<MeasureUnit>();
+    public DbSet<Batch> Batches => Set<Batch>();
+    public DbSet<SerialNumber> SerialNumbers => Set<SerialNumber>();
+    public DbSet<Warehouse> Warehouses => Set<Warehouse>();
+    public DbSet<StorageCell> StorageCells => Set<StorageCell>();
+    public DbSet<Counterparty> Counterparties => Set<Counterparty>();
+    public DbSet<StockDocument> StockDocuments => Set<StockDocument>();
+    public DbSet<StockMovement> StockMovements => Set<StockMovement>();
+    public DbSet<StockBalance> StockBalances => Set<StockBalance>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -248,6 +260,7 @@ public class NeuroundStoreDbContext : DbContext
 
         modelBuilder.Entity<AuditLogEntry>(entity =>
         {
+            entity.ToTable("AuditLogs", t => t.HasTrigger("TR_AuditLogs_AppendOnly"));
             entity.HasKey(audit => audit.Id);
 
             entity.Property(audit => audit.ActorRole)
@@ -304,5 +317,8 @@ public class NeuroundStoreDbContext : DbContext
         });
 
         RolePermissionSeeder.Seed(modelBuilder);
+
+        // в конце OnModelCreating:
+        modelBuilder.ConfigureInventory();
     }
 }

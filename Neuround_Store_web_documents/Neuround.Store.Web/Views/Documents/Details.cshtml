@@ -1,0 +1,62 @@
+@model Document
+@inject IStringLocalizer<SharedResource> Localizer
+@{
+    var names = (Names)ViewData["Names"]!;
+    var inventory = Model.Type == "Inventory";
+    ViewData["Title"] = $"{Localizer[Model.Type].Value} {Model.Number}";
+}
+@section Styles {
+    <style>@@media print { .app-header, .app-sidebar, .app-footer, .breadcrumb { display: none !important; } }</style>
+}
+@if (TempData["Saved"] is not null) { <div class="alert alert-success d-print-none">@Localizer["Saved"]</div> }
+@if (TempData["Error"] is string error) { <div class="alert alert-danger d-print-none">@error</div> }
+<div class="d-flex flex-wrap gap-2 mb-3 d-print-none">
+    @if (Model.Status == "Draft")
+    {
+        <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.Id">@Localizer["Edit"]</a>
+        <form method="post" asp-action="Post" asp-route-id="@Model.Id" onsubmit="return confirm(this.dataset.q)" data-q="@Localizer["ConfirmPost"]">
+            <input type="hidden" name="rowVersion" value="@Model.RowVersion" />
+            <button class="btn btn-success" type="submit">@Localizer["PostDocument"]</button>
+        </form>
+    }
+    @if (Model.Status != "Cancelled")
+    {
+        <form method="post" asp-action="Cancel" asp-route-id="@Model.Id" onsubmit="return confirm(this.dataset.q)" data-q="@Localizer["ConfirmCancel"]">
+            <input type="hidden" name="rowVersion" value="@Model.RowVersion" />
+            <button class="btn btn-outline-danger" type="submit">@Localizer["CancelDocument"]</button>
+        </form>
+    }
+    <a class="btn btn-outline-success ms-auto" asp-action="Excel" asp-route-id="@Model.Id">XLSX</a>
+    <button class="btn btn-outline-secondary" type="button" onclick="window.print()">@Localizer["Print"]</button>
+</div>
+<div class="card">
+    <div class="card-body">
+        <p class="mb-1">@Localizer["Date"]: @Model.DocumentDate.ToShortDateString() · @Localizer["Status"]: @Localizer[Model.Status]</p>
+        <p class="mb-1">@Localizer["Warehouse"]: @Names.Get(names.Warehouses, Model.WarehouseId)
+            @if (Model.TargetWarehouseId is not null) { <text> → @Names.Get(names.Warehouses, Model.TargetWarehouseId)</text> }
+        </p>
+        @if (Model.CounterpartyId is not null) { <p class="mb-1">@Localizer["Counterparty"]: @Names.Get(names.Counterparties, Model.CounterpartyId)</p> }
+        <p>@Model.Comment</p>
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead><tr>
+                    <th>@Localizer["Product"]</th><th>@Localizer["Batch"]</th><th>@Localizer["SerialNumber"]</th><th>@Localizer["Cell"]</th>
+                    <th>@Localizer[inventory ? "ActualQuantity" : "Quantity"]</th><th>@Localizer[inventory ? "BookQuantity" : "Price"]</th>
+                </tr></thead>
+                <tbody>
+                    @foreach (var x in Model.Lines)
+                    {
+                        <tr>
+                            <td>@Names.Get(names.Products, x.ProductId)</td>
+                            <td>@(x.BatchNumber ?? (Model.Type is "Issue" or "Transfer" or "WriteOff" ? Localizer["AutoFefo"].Value : ""))</td>
+                            <td>@x.SerialNumber</td>
+                            <td>@Names.Get(names.Cells, x.CellId) @if (x.TargetCellId is not null) { <text>→ @Names.Get(names.Cells, x.TargetCellId)</text> }</td>
+                            <td>@x.Quantity.ToString("0.###")</td>
+                            <td>@(inventory ? x.BookQuantity?.ToString("0.###") : x.Price?.ToString("0.00"))</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

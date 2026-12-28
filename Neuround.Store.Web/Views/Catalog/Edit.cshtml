@@ -1,0 +1,64 @@
+@model EditPage
+@inject IStringLocalizer<SharedResource> Localizer
+@{
+    var key = Model.Catalog.Key;
+    ViewData["Title"] = Localizer[Model.Catalog.Title].Value;
+}
+<form method="post" asp-action="Save" asp-route-key="@key" asp-route-id="@Model.Id" class="card" style="max-width: 48rem">
+    <div class="card-body">
+        @if (Model.Error is not null)
+        {
+            <div class="alert alert-danger">@Model.Error</div>
+        }
+        <input type="hidden" name="rowVersion" value="@Model.Values.GetValueOrDefault("rowVersion")" />
+        @foreach (var f in Model.Catalog.Fields)
+        {
+            var value = Model.Values.GetValueOrDefault(f.Name);
+            if (f.Type == "bool")
+            {
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="@f.Name" name="@f.Name" value="true" checked="@(value == "true")" />
+                    <label class="form-check-label" for="@f.Name">@Localizer[f.Label]</label>
+                </div>
+                continue;
+            }
+            <div class="mb-3">
+                <label class="form-label" for="@f.Name">@Localizer[f.Label]</label>
+                @if (f.Type == "textarea")
+                {
+                    <textarea class="form-control" id="@f.Name" name="@f.Name" maxlength="@f.Max">@value</textarea>
+                }
+                else if (f.Type is "lookup" or "enum")
+                {
+                    <select class="form-select" id="@f.Name" name="@f.Name" required="@f.Required">
+                        <option value="">—</option>
+                        @if (f.Type == "enum")
+                        {
+                            foreach (var option in Catalogs.CounterpartyTypes)
+                            {
+                                <option value="@option" selected="@(value == option)">@Localizer[option]</option>
+                            }
+                        }
+                        else
+                        {
+                            foreach (var option in Model.Lookups[f.Lookup!].Where(o => !(f.Lookup == key && o.Key == Model.Id)))
+                            {
+                                <option value="@option.Key" selected="@(value == option.Key.ToString())">@option.Value</option>
+                            }
+                        }
+                    </select>
+                }
+                else
+                {
+                    <input class="form-control" id="@f.Name" name="@f.Name" type="@f.Type" value="@value"
+                           maxlength="@f.Max" required="@f.Required"
+                           step="@(f.Type == "number" ? "0.001" : null)" min="@(f.Type == "number" ? "0" : null)" />
+                }
+            </div>
+        }
+    </div>
+    <div class="card-footer d-flex gap-2">
+        <button class="btn btn-primary" type="submit">@Localizer["Save"]</button>
+        <a class="btn btn-outline-secondary" asp-action="Index" asp-route-key="@key">@Localizer["Cancel"]</a>
+    </div>
+</form>

@@ -1,0 +1,33 @@
+@inject IStringLocalizer<SharedResource> Localizer
+@{ Layout = null; }
+<!DOCTYPE html>
+<html lang="@CultureInfo.CurrentUICulture.Name">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@Localizer["SignIn"] - Neuround.Store</title>
+    <link rel="stylesheet" href="~/adminlte/css/adminlte.min.css" />
+    <script>
+        const saved = localStorage.getItem("neuround_store-theme");
+        document.documentElement.setAttribute("data-bs-theme",
+            saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+    </script>
+</head>
+<body class="bg-body-tertiary">
+    <div class="container py-5" style="max-width: 24rem">
+        <h1 class="h3 text-center mb-4">Neuround.Store</h1>
+        <form asp-controller="Account" asp-action="Login" method="post" class="card card-body">
+            @if (ViewData["Error"] is string error)
+            {
+                <div class="alert alert-danger">@Localizer[error]</div>
+            }
+            <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+            <label class="form-label" for="email">Email</label>
+            <input class="form-control mb-3" id="email" name="email" type="email" value="@ViewData["Email"]" required autofocus />
+            <label class="form-label" for="password">@Localizer["Password"]</label>
+            <input class="form-control mb-3" id="password" name="password" type="password" required />
+            <button class="btn btn-primary" type="submit">@Localizer["SignIn"]</button>
+        </form>
+    </div>
+</body>
+</html>

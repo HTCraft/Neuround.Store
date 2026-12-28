@@ -1,0 +1,4 @@
+@model string
+@inject IStringLocalizer<SharedResource> Localizer
+@{ ViewData["Title"] = Localizer["Error"].Value; }
+<div class="alert alert-danger">@Localizer[Model]</div>

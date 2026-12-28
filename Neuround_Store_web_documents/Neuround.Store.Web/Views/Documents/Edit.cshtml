@@ -1,0 +1,59 @@
+@model DocumentEditPage
+@inject IStringLocalizer<SharedResource> Localizer
+@{
+    var form = Model.Form;
+    var names = Model.Names;
+    ViewData["Title"] = Localizer[form.Type].Value;
+}
+<form method="post" asp-action="Save" asp-route-id="@Model.Id" class="card">
+    <div class="card-body">
+        @if (Model.Error is not null) { <div class="alert alert-danger">@Localizer[Model.Error]</div> }
+        <input type="hidden" name="Type" value="@form.Type" />
+        <input type="hidden" name="RowVersion" value="@form.RowVersion" />
+        <div class="row g-2 mb-3">
+            <label class="col-md-3">@Localizer["Date"]<input class="form-control" type="date" name="DocumentDate" value="@form.DocumentDate" required /></label>
+            <label class="col-md-3">@Localizer["Warehouse"]
+                <select class="form-select" name="WarehouseId" required><partial name="_Options" model="(names.Warehouses, form.WarehouseId)" /></select>
+            </label>
+            @if (form.Type == "Transfer")
+            {
+                <label class="col-md-3">@Localizer["TargetWarehouse"]
+                    <select class="form-select" name="TargetWarehouseId" required><partial name="_Options" model="(names.Warehouses, form.TargetWarehouseId)" /></select>
+                </label>
+            }
+            @if (form.Type is "Receipt" or "Issue")
+            {
+                <label class="col-md-3">@Localizer["Counterparty"]
+                    <select class="form-select" name="CounterpartyId"><partial name="_Options" model="(names.Counterparties, form.CounterpartyId)" /></select>
+                </label>
+            }
+            <label class="col-12">@Localizer["Comment"]<input class="form-control" name="Comment" value="@form.Comment" maxlength="1000" /></label>
+        </div>
+        <div id="lines">
+            @for (var i = 0; i < form.Lines.Count; i++)
+            {
+                <partial name="_Line" model="new LineRow(i.ToString(), form.Lines[i], form.Type, names)" />
+            }
+        </div>
+        <template id="lineTemplate"><partial name="_Line" model='new LineRow("__i__", new LineForm(), form.Type, names)' /></template>
+        <button type="button" class="btn btn-outline-primary" id="addLine">@Localizer["AddLine"]</button>
+    </div>
+    <div class="card-footer d-flex gap-2">
+        <button class="btn btn-primary" type="submit">@Localizer["Save"]</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">@Localizer["Cancel"]</a>
+    </div>
+</form>
+@section Scripts {
+    <script>
+        const lines = document.getElementById("lines");
+        let next = Date.now();
+        document.getElementById("addLine").addEventListener("click", () => {
+            const html = document.getElementById("lineTemplate").innerHTML.replaceAll("__i__", next++);
+            lines.insertAdjacentHTML("beforeend", html);
+        });
+        lines.addEventListener("click", e => {
+            if (e.target.closest(".remove-line") && lines.querySelectorAll(".line").length > 1)
+                e.target.closest(".line").remove();
+        });
+    </script>
+}

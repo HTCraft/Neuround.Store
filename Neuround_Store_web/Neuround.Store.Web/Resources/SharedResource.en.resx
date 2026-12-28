@@ -1,0 +1,253 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+
+  <data name="ToggleNavigation" xml:space="preserve">
+    <value>Toggle navigation</value>
+  </data>
+  <data name="ToggleTheme" xml:space="preserve">
+    <value>Toggle theme</value>
+  </data>
+  <data name="SwitchToLightTheme" xml:space="preserve">
+    <value>Switch to light theme</value>
+  </data>
+  <data name="SwitchToDarkTheme" xml:space="preserve">
+    <value>Switch to dark theme</value>
+  </data>
+  <data name="Russian" xml:space="preserve">
+    <value>Русский</value>
+  </data>
+  <data name="English" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="Administrator" xml:space="preserve">
+    <value>Administrator</value>
+  </data>
+  <data name="SectionMain" xml:space="preserve">
+    <value>MAIN</value>
+  </data>
+  <data name="Dashboard" xml:space="preserve">
+    <value>Dashboard</value>
+  </data>
+  <data name="SectionManagement" xml:space="preserve">
+    <value>MANAGEMENT</value>
+  </data>
+  <data name="Users" xml:space="preserve">
+    <value>Users</value>
+  </data>
+  <data name="ComingSoon" xml:space="preserve">
+    <value>Coming soon</value>
+  </data>
+  <data name="RolesAndPermissions" xml:space="preserve">
+    <value>Roles and permissions</value>
+  </data>
+  <data name="SectionSystem" xml:space="preserve">
+    <value>SYSTEM</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="AllRightsReserved" xml:space="preserve">
+    <value>All rights reserved.</value>
+  </data>
+  <data name="DashboardTitle" xml:space="preserve">
+    <value>Dashboard</value>
+  </data>
+  <data name="ConfirmedAccounts" xml:space="preserve">
+    <value>Confirmed accounts</value>
+  </data>
+  <data name="ActiveSessions" xml:space="preserve">
+    <value>Active sessions</value>
+  </data>
+  <data name="AuthenticationErrors" xml:space="preserve">
+    <value>Authentication errors</value>
+  </data>
+  <data name="WelcomeTitle" xml:space="preserve">
+    <value>Welcome to Neuround.Store</value>
+  </data>
+  <data name="DashboardRunning" xml:space="preserve">
+    <value>Neuround.Store dashboard is up and running.</value>
+  </data>
+  <data name="DashboardDescription" xml:space="preserve">
+    <value>System status, users, authentication, and activity information will be displayed here.</value>
+  </data>
+  <data name="ApiConnectionPending" xml:space="preserve">
+    <value>Neuround.Store API integration will be implemented in the next development stage.</value>
+  </data>
+  <data name="SystemStatus" xml:space="preserve">
+    <value>System status</value>
+  </data>
+  <data name="WebRunning" xml:space="preserve">
+    <value>Neuround.Store.Web is running</value>
+  </data>
+  <data name="ApiNotConnected" xml:space="preserve">
+    <value>Neuround.Store API is not connected</value>
+  </data>
+  <data name="StatisticsUnavailable" xml:space="preserve">
+    <value>Statistics are unavailable</value>
+  </data>
+  <data name="SignIn" xml:space="preserve">
+    <value>Sign in</value>
+  </data>
+  <data name="SignOut" xml:space="preserve">
+    <value>Sign out</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="ErrorCredentials" xml:space="preserve">
+    <value>Invalid email or password.</value>
+  </data>
+  <data name="ErrorEmailNotVerified" xml:space="preserve">
+    <value>Email is not verified.</value>
+  </data>
+  <data name="ErrorTooMany" xml:space="preserve">
+    <value>Too many requests. Try again later.</value>
+  </data>
+  <data name="ErrorApi" xml:space="preserve">
+    <value>The API is unavailable or returned an error.</value>
+  </data>
+  <data name="ErrorForbidden" xml:space="preserve">
+    <value>You do not have permission.</value>
+  </data>
+  <data name="ErrorNotFound" xml:space="preserve">
+    <value>Record not found.</value>
+  </data>
+  <data name="SectionWarehouse" xml:space="preserve">
+    <value>Warehouse</value>
+  </data>
+  <data name="Products" xml:space="preserve">
+    <value>Products</value>
+  </data>
+  <data name="Warehouses" xml:space="preserve">
+    <value>Warehouses</value>
+  </data>
+  <data name="StorageCells" xml:space="preserve">
+    <value>Storage cells</value>
+  </data>
+  <data name="Counterparties" xml:space="preserve">
+    <value>Counterparties</value>
+  </data>
+  <data name="Categories" xml:space="preserve">
+    <value>Categories</value>
+  </data>
+  <data name="Units" xml:space="preserve">
+    <value>Units of measure</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>Code</value>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="Sku" xml:space="preserve">
+    <value>SKU</value>
+  </data>
+  <data name="Barcode" xml:space="preserve">
+    <value>Barcode</value>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="Unit" xml:space="preserve">
+    <value>Unit</value>
+  </data>
+  <data name="MinStock" xml:space="preserve">
+    <value>Minimum stock</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="TrackBatches" xml:space="preserve">
+    <value>Track batches</value>
+  </data>
+  <data name="TrackExpiry" xml:space="preserve">
+    <value>Track expiry dates</value>
+  </data>
+  <data name="TrackSerials" xml:space="preserve">
+    <value>Track serial numbers</value>
+  </data>
+  <data name="Address" xml:space="preserve">
+    <value>Address</value>
+  </data>
+  <data name="Warehouse" xml:space="preserve">
+    <value>Warehouse</value>
+  </data>
+  <data name="Type" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="TaxId" xml:space="preserve">
+    <value>Tax ID</value>
+  </data>
+  <data name="Phone" xml:space="preserve">
+    <value>Phone</value>
+  </data>
+  <data name="Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="ParentCategory" xml:space="preserve">
+    <value>Parent category</value>
+  </data>
+  <data name="Supplier" xml:space="preserve">
+    <value>Supplier</value>
+  </data>
+  <data name="Customer" xml:space="preserve">
+    <value>Customer</value>
+  </data>
+  <data name="Both" xml:space="preserve">
+    <value>Supplier and customer</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="Find" xml:space="preserve">
+    <value>Find</value>
+  </data>
+  <data name="ShowInactive" xml:space="preserve">
+    <value>Show inactive</value>
+  </data>
+  <data name="Create" xml:space="preserve">
+    <value>Create</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Saved.</value>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>Total</value>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>No</value>
+  </data>
+</root>

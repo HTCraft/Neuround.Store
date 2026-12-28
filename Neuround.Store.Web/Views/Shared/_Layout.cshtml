@@ -169,17 +169,17 @@
 
                     </li>
 
-                    <!-- Администратор -->
+                    <!-- Пользователь и выход -->
                     <li class="nav-item">
-
                         <span class="nav-link">
-
                             <i class="bi bi-person-circle me-1"></i>
-
-                            @Localizer["Administrator"]
-
+                            @User.Identity?.Name
                         </span>
-
+                    </li>
+                    <li class="nav-item">
+                        <form asp-controller="Account" asp-action="Logout" method="post">
+                            <button type="submit" class="btn nav-link">@Localizer["SignOut"]</button>
+                        </form>
                     </li>
 
                 </ul>
@@ -227,7 +227,7 @@
 
                             <a asp-controller="Home"
                                asp-action="Index"
-                               class="nav-link active">
+                               class="nav-link">
 
                                 <i class="nav-icon bi bi-speedometer2"></i>
 
@@ -237,6 +237,34 @@
 
                         </li>
 
+
+                        <li class="nav-header">@Localizer["SectionWarehouse"]</li>
+                        <li class="nav-item">
+                            <a asp-controller="Documents" asp-action="Index"
+                               class="nav-link @((ViewContext.RouteData.Values["controller"] as string) == "Documents" ? "active" : "")">
+                                <i class="nav-icon bi bi-file-earmark-text"></i>
+                                <p>@Localizer["Documents"]</p>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a asp-controller="Stock" asp-action="Index"
+                               class="nav-link @((ViewContext.RouteData.Values["controller"] as string) == "Stock" ? "active" : "")">
+                                <i class="nav-icon bi bi-boxes"></i>
+                                <p>@Localizer["Stock"]</p>
+                            </a>
+                        </li>
+                        
+                        @foreach (var catalog in Neuround.Store.Web.Models.Catalogs.All)
+                        {
+                            var current = (ViewContext.RouteData.Values["key"] as string) == catalog.Key;
+                            <li class="nav-item">
+                                <a asp-controller="Catalog" asp-action="Index" asp-route-key="@catalog.Key"
+                                   class="nav-link @(current ? "active" : "")">
+                                    <i class="nav-icon bi @catalog.Icon"></i>
+                                    <p>@Localizer[catalog.Title]</p>
+                                </a>
+                            </li>
+                        }
 
                         <li class="nav-header">
                             @Localizer["SectionManagement"]

@@ -1,5 +1,6 @@
 
 using Neuround.Store.Api.Entities;
+using Neuround.Store.Api.Inventory;
 using Microsoft.EntityFrameworkCore;
 
 namespace Neuround.Store.Api.Data;
@@ -94,6 +95,27 @@ public static class RolePermissionSeeder
 
     private static readonly Guid AuditLogsRead =
         Guid.Parse("20000000-0000-0000-0000-000000000020");
+
+    private static readonly Guid CatalogView =
+        Guid.Parse("20000000-0000-0000-0000-000000000021");
+
+    private static readonly Guid CatalogManage =
+        Guid.Parse("20000000-0000-0000-0000-000000000022");
+
+    private static readonly Guid StockView =
+        Guid.Parse("20000000-0000-0000-0000-000000000023");
+
+    private static readonly Guid DocumentsView =
+        Guid.Parse("20000000-0000-0000-0000-000000000024");
+
+    private static readonly Guid DocumentsEdit =
+        Guid.Parse("20000000-0000-0000-0000-000000000025");
+
+    private static readonly Guid DocumentsPost =
+        Guid.Parse("20000000-0000-0000-0000-000000000026");
+
+    private static readonly Guid DocumentsCancel =
+        Guid.Parse("20000000-0000-0000-0000-000000000027");
 
     private static readonly Role[] Roles =
     [
@@ -199,7 +221,15 @@ public static class RolePermissionSeeder
         CreatePermission(FinanceCreate, "Finance.Create", "Create financial records."),
         CreatePermission(FinanceUpdate, "Finance.Update", "Update financial records."),
 
-        CreatePermission(AuditLogsRead, "AuditLogs.Read", "Read audit logs.")
+        CreatePermission(AuditLogsRead, "AuditLogs.Read", "Read audit logs."),
+
+        CreatePermission(CatalogView, InventoryPermissions.CatalogView, "Read catalogs."),
+        CreatePermission(CatalogManage, InventoryPermissions.CatalogManage, "Manage catalogs."),
+        CreatePermission(StockView, InventoryPermissions.StockView, "Read stock balances."),
+        CreatePermission(DocumentsView, InventoryPermissions.DocumentsView, "Read stock documents."),
+        CreatePermission(DocumentsEdit, InventoryPermissions.DocumentsEdit, "Edit stock documents."),
+        CreatePermission(DocumentsPost, InventoryPermissions.DocumentsPost, "Post stock documents."),
+        CreatePermission(DocumentsCancel, InventoryPermissions.DocumentsCancel, "Cancel stock documents.")
     ];
 
 
@@ -220,7 +250,9 @@ public static class RolePermissionSeeder
                 OperationsRead, OperationsExecute,
                 WorkflowsRead, WorkflowsCreate, WorkflowsUpdate,
                 FinanceRead, FinanceCreate, FinanceUpdate,
-                AuditLogsRead));
+                AuditLogsRead,
+                CatalogView, StockView, DocumentsView, DocumentsEdit,
+                CatalogManage, DocumentsPost, DocumentsCancel));
 
         rolePermissions.AddRange(
             CreateRolePermissions(UserId,
@@ -237,11 +269,14 @@ public static class RolePermissionSeeder
 
         rolePermissions.AddRange(
             CreateRolePermissions(OperatorId,
-                OperationsRead, OperationsExecute));
+                OperationsRead, OperationsExecute,
+                CatalogView, StockView, DocumentsView, DocumentsEdit));
 
         rolePermissions.AddRange(
             CreateRolePermissions(ManagerId,
-                WorkflowsRead, WorkflowsCreate, WorkflowsUpdate));
+                WorkflowsRead, WorkflowsCreate, WorkflowsUpdate,
+                CatalogView, StockView, DocumentsView, DocumentsEdit,
+                CatalogManage, DocumentsPost, DocumentsCancel));
 
         rolePermissions.AddRange(
             CreateRolePermissions(AccountantId,
@@ -249,7 +284,7 @@ public static class RolePermissionSeeder
 
         rolePermissions.AddRange(
             CreateRolePermissions(AuditorId,
-                AuditLogsRead));
+                AuditLogsRead, CatalogView, StockView, DocumentsView));
 
         modelBuilder.Entity<RolePermission>()
             .HasData(rolePermissions);

@@ -9,6 +9,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Neuround.Store.Api.Inventory;
 
 namespace Neuround.Store.Tests.Infrastructure;
 
@@ -88,7 +89,9 @@ public class NeuroundStoreWebApplicationFactory
                 var connectionString = configuration
                     .GetConnectionString("NeuroundStoreDatabase");
 
-                options.UseSqlServer(connectionString);
+                options
+    .UseSqlServer(connectionString)
+    .AddInterceptors(new AppendOnlyInterceptor());
             });
 
             services.RemoveAll<IEmailSender>();

@@ -1,0 +1,513 @@
+
+@inject IStringLocalizer<SharedResource> Localizer
+
+<!DOCTYPE html>
+<html lang="@CultureInfo.CurrentUICulture.Name">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem("neuround_store-theme");
+
+            const theme = savedTheme === "light" || savedTheme === "dark"
+                ? savedTheme
+                : (window.matchMedia("(prefers-color-scheme: dark)").matches
+                    ? "dark"
+                    : "light");
+
+            document.documentElement.setAttribute("data-bs-theme", theme);
+        })();
+    </script>
+
+    <title>@ViewData["Title"] - Neuround.Store</title>
+
+    <link rel="stylesheet"
+          href="~/adminlte/bootstrap-icons/font/bootstrap-icons.min.css" />
+
+    <link rel="stylesheet"
+          href="~/adminlte/overlayscrollbars/styles/overlayscrollbars.min.css" />
+
+    <link rel="stylesheet"
+          href="~/adminlte/css/adminlte.min.css" />
+
+    <link rel="stylesheet"
+          href="~/css/site.css"
+          asp-append-version="true" />
+
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+
+    <div class="app-wrapper">
+
+        <!-- Верхняя панель -->
+        <nav class="app-header navbar navbar-expand">
+
+            <div class="container-fluid">
+
+                <ul class="navbar-nav">
+
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           data-lte-toggle="sidebar"
+                           href="#"
+                           role="button"
+                           aria-label="@Localizer["ToggleNavigation"]">
+
+                            <i class="bi bi-list"></i>
+
+                        </a>
+                    </li>
+
+                    <li class="nav-item d-none d-md-block">
+                        <span class="nav-link fw-semibold">
+                            Neuround.Store
+                        </span>
+                    </li>
+
+                </ul>
+
+                <ul class="navbar-nav ms-auto">
+
+                    <!-- Переключение темы -->
+                    <li class="nav-item">
+
+                        <button type="button"
+                                class="btn nav-link theme-toggle"
+                                id="themeToggle"
+                                aria-label="@Localizer["ToggleTheme"]"
+                                title="@Localizer["ToggleTheme"]"
+                                data-light-theme-label="@Localizer["SwitchToLightTheme"]"
+                                data-dark-theme-label="@Localizer["SwitchToDarkTheme"]">
+
+                            <i class="bi bi-moon-stars-fill"
+                               id="themeToggleIcon"></i>
+
+                        </button>
+
+                    </li>
+
+                    <!-- Переключение языка -->
+                    <li class="nav-item dropdown">
+
+                        <a class="nav-link dropdown-toggle"
+                           href="#"
+                           role="button"
+                           data-bs-toggle="dropdown"
+                           aria-expanded="false"
+                           aria-label="@Localizer["English"] / @Localizer["Russian"]">
+
+                            @if (CultureInfo.CurrentUICulture.Name == "ru-RU")
+                            {
+                                <span>🇷🇺</span>
+                                <span class="d-none d-md-inline ms-1">
+                                    @Localizer["Russian"]
+                                </span>
+                            }
+                            else
+                            {
+                                <span>🇬🇧</span>
+                                <span class="d-none d-md-inline ms-1">
+                                    @Localizer["English"]
+                                </span>
+                            }
+
+                        </a>
+
+                        <ul class="dropdown-menu dropdown-menu-end">
+
+                            <li>
+                                <form asp-controller="Language"
+                                      asp-action="SetLanguage"
+                                      method="post">
+
+                                    <input type="hidden"
+                                           name="culture"
+                                           value="ru-RU" />
+
+                                    <input type="hidden"
+                                           name="returnUrl"
+                                           value="@($"{Context.Request.Path}{Context.Request.QueryString}")" />
+
+                                    <button type="submit"
+                                            class="dropdown-item">
+
+                                        🇷🇺 @Localizer["Russian"]
+
+                                    </button>
+
+                                </form>
+                            </li>
+
+                            <li>
+                                <form asp-controller="Language"
+                                      asp-action="SetLanguage"
+                                      method="post">
+
+                                    <input type="hidden"
+                                           name="culture"
+                                           value="en-US" />
+
+                                    <input type="hidden"
+                                           name="returnUrl"
+                                           value="@($"{Context.Request.Path}{Context.Request.QueryString}")" />
+
+                                    <button type="submit"
+                                            class="dropdown-item">
+
+                                        🇬🇧 @Localizer["English"]
+
+                                    </button>
+
+                                </form>
+                            </li>
+
+                        </ul>
+
+                    </li>
+
+                    <!-- Пользователь и выход -->
+                    <li class="nav-item">
+                        <span class="nav-link">
+                            <i class="bi bi-person-circle me-1"></i>
+                            @User.Identity?.Name
+                        </span>
+                    </li>
+                    <li class="nav-item">
+                        <form asp-controller="Account" asp-action="Logout" method="post">
+                            <button type="submit" class="btn nav-link">@Localizer["SignOut"]</button>
+                        </form>
+                    </li>
+
+                </ul>
+
+            </div>
+
+        </nav>
+
+
+        <!-- Боковое меню -->
+        <aside class="app-sidebar bg-dark shadow"
+               data-bs-theme="dark">
+
+            <!-- Логотип -->
+            <div class="sidebar-brand">
+
+                <a asp-controller="Home"
+                   asp-action="Index"
+                   class="brand-link">
+
+                    <span class="brand-text fw-light">
+                        <i class="bi bi-shield-lock me-2"></i>
+                        Neuround.Store
+                    </span>
+
+                </a>
+
+            </div>
+
+
+            <!-- Навигация -->
+            <div class="sidebar-wrapper">
+
+                <nav class="mt-2">
+
+                    <ul class="nav sidebar-menu flex-column"
+                        data-lte-toggle="treeview"
+                        role="menu">
+
+                        <li class="nav-header">
+                            @Localizer["SectionMain"]
+                        </li>
+
+                        <li class="nav-item">
+
+                            <a asp-controller="Home"
+                               asp-action="Index"
+                               class="nav-link">
+
+                                <i class="nav-icon bi bi-speedometer2"></i>
+
+                                <p>@Localizer["Dashboard"]</p>
+
+                            </a>
+
+                        </li>
+
+
+                        <li class="nav-header">@Localizer["SectionWarehouse"]</li>
+                        @foreach (var catalog in Neuround.Store.Web.Models.Catalogs.All)
+                        {
+                            var current = (ViewContext.RouteData.Values["key"] as string) == catalog.Key;
+                            <li class="nav-item">
+                                <a asp-controller="Catalog" asp-action="Index" asp-route-key="@catalog.Key"
+                                   class="nav-link @(current ? "active" : "")">
+                                    <i class="nav-icon bi @catalog.Icon"></i>
+                                    <p>@Localizer[catalog.Title]</p>
+                                </a>
+                            </li>
+                        }
+
+                        <li class="nav-header">
+                            @Localizer["SectionManagement"]
+                        </li>
+
+                        <li class="nav-item">
+
+                            <a href="#"
+                               class="nav-link disabled"
+                               aria-disabled="true">
+
+                                <i class="nav-icon bi bi-people"></i>
+
+                                <p>
+                                    @Localizer["Users"]
+
+                                    <span class="badge text-bg-secondary ms-auto">
+                                        @Localizer["ComingSoon"]
+                                    </span>
+                                </p>
+
+                            </a>
+
+                        </li>
+
+                        <li class="nav-item">
+
+                            <a href="#"
+                               class="nav-link disabled"
+                               aria-disabled="true">
+
+                                <i class="nav-icon bi bi-shield-check"></i>
+
+                                <p>@Localizer["RolesAndPermissions"]</p>
+
+                            </a>
+
+                        </li>
+
+
+                        <li class="nav-header">
+                            @Localizer["SectionSystem"]
+                        </li>
+
+                        <li class="nav-item">
+
+                            <a href="#"
+                               class="nav-link disabled"
+                               aria-disabled="true">
+
+                                <i class="nav-icon bi bi-gear"></i>
+
+                                <p>@Localizer["Settings"]</p>
+
+                            </a>
+
+                        </li>
+
+                    </ul>
+
+                </nav>
+
+            </div>
+
+        </aside>
+
+
+        <!-- Основная область -->
+        <main class="app-main">
+
+            <!-- Заголовок страницы -->
+            <div class="app-content-header">
+
+                <div class="container-fluid">
+
+                    <div class="row">
+
+                        <div class="col-sm-6">
+
+                            <h3 class="mb-0">
+                                @ViewData["Title"]
+                            </h3>
+
+                        </div>
+
+                        <div class="col-sm-6">
+
+                            <ol class="breadcrumb float-sm-end">
+
+                                <li class="breadcrumb-item">
+
+                                    <a asp-controller="Home"
+                                       asp-action="Index">
+
+                                        @Localizer["Home"]
+
+                                    </a>
+
+                                </li>
+
+                                <li class="breadcrumb-item active"
+                                    aria-current="page">
+
+                                    @ViewData["Title"]
+
+                                </li>
+
+                            </ol>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Содержимое страницы -->
+            <div class="app-content">
+
+                <div class="container-fluid">
+
+                    @RenderBody()
+
+                </div>
+
+            </div>
+
+        </main>
+
+
+        <!-- Нижняя панель -->
+        <footer class="app-footer">
+
+            <div class="float-end d-none d-sm-inline">
+                Neuround.Store.Web
+            </div>
+
+            <strong>
+                &copy; @DateTime.Now.Year Neuround.Store.
+            </strong>
+
+            @Localizer["AllRightsReserved"]
+
+        </footer>
+
+    </div>
+
+
+    <!-- JavaScript -->
+    <script src="~/adminlte/js/bootstrap.bundle.min.js"></script>
+
+    <script src="~/adminlte/overlayscrollbars/browser/overlayscrollbars.browser.es6.min.js"></script>
+
+    <script src="~/adminlte/js/adminlte.min.js"></script>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+
+    <!-- Настройка прокрутки бокового меню -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const sidebar = document.querySelector(".sidebar-wrapper");
+
+            if (
+                sidebar &&
+                window.OverlayScrollbarsGlobal?.OverlayScrollbars &&
+                window.innerWidth > 992
+            ) {
+                window.OverlayScrollbarsGlobal.OverlayScrollbars(
+                    sidebar,
+                    {
+                        scrollbars: {
+                            theme: "os-theme-light",
+                            autoHide: "leave",
+                            clickScroll: true
+                        }
+                    }
+                );
+            }
+
+        });
+    </script>
+
+
+    <!-- Переключение темы -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const themeToggle = document.getElementById("themeToggle");
+            const themeIcon = document.getElementById("themeToggleIcon");
+
+            if (!themeToggle || !themeIcon) {
+                return;
+            }
+
+            const lightThemeLabel = themeToggle.dataset.lightThemeLabel;
+            const darkThemeLabel = themeToggle.dataset.darkThemeLabel;
+
+            function updateThemeIcon(theme) {
+
+                if (theme === "dark") {
+
+                    themeIcon.className = "bi bi-sun-fill";
+
+                    themeToggle.title = lightThemeLabel;
+
+                    themeToggle.setAttribute(
+                        "aria-label",
+                        lightThemeLabel
+                    );
+
+                } else {
+
+                    themeIcon.className = "bi bi-moon-stars-fill";
+
+                    themeToggle.title = darkThemeLabel;
+
+                    themeToggle.setAttribute(
+                        "aria-label",
+                        darkThemeLabel
+                    );
+
+                }
+            }
+
+            function setTheme(theme) {
+
+                document.documentElement.setAttribute(
+                    "data-bs-theme",
+                    theme
+                );
+
+                localStorage.setItem("neuround_store-theme", theme);
+
+                updateThemeIcon(theme);
+            }
+
+            const currentTheme =
+                document.documentElement.getAttribute("data-bs-theme") || "light";
+
+            updateThemeIcon(currentTheme);
+
+            themeToggle.addEventListener("click", function () {
+
+                const current =
+                    document.documentElement.getAttribute("data-bs-theme");
+
+                setTheme(current === "dark" ? "light" : "dark");
+
+            });
+
+        });
+    </script>
+
+</body>
+</html>

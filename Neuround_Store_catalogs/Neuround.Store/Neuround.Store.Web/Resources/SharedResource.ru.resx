@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+
+  <data name="ToggleNavigation" xml:space="preserve">
+    <value>Переключить меню</value>
+  </data>
+  <data name="ToggleTheme" xml:space="preserve">
+    <value>Переключить тему</value>
+  </data>
+  <data name="SwitchToLightTheme" xml:space="preserve">
+    <value>Переключить на светлую тему</value>
+  </data>
+  <data name="SwitchToDarkTheme" xml:space="preserve">
+    <value>Переключить на тёмную тему</value>
+  </data>
+  <data name="Russian" xml:space="preserve">
+    <value>Русский</value>
+  </data>
+  <data name="English" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="Administrator" xml:space="preserve">
+    <value>Администратор</value>
+  </data>
+  <data name="SectionMain" xml:space="preserve">
+    <value>ОСНОВНОЕ</value>
+  </data>
+  <data name="Dashboard" xml:space="preserve">
+    <value>Панель управления</value>
+  </data>
+  <data name="SectionManagement" xml:space="preserve">
+    <value>УПРАВЛЕНИЕ</value>
+  </data>
+  <data name="Users" xml:space="preserve">
+    <value>Пользователи</value>
+  </data>
+  <data name="ComingSoon" xml:space="preserve">
+    <value>Скоро</value>
+  </data>
+  <data name="RolesAndPermissions" xml:space="preserve">
+    <value>Роли и права</value>
+  </data>
+  <data name="SectionSystem" xml:space="preserve">
+    <value>СИСТЕМА</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Настройки</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Главная</value>
+  </data>
+  <data name="AllRightsReserved" xml:space="preserve">
+    <value>Все права защищены.</value>
+  </data>
+  <data name="DashboardTitle" xml:space="preserve">
+    <value>Панель управления</value>
+  </data>
+  <data name="ConfirmedAccounts" xml:space="preserve">
+    <value>Подтверждённые аккаунты</value>
+  </data>
+  <data name="ActiveSessions" xml:space="preserve">
+    <value>Активные сессии</value>
+  </data>
+  <data name="AuthenticationErrors" xml:space="preserve">
+    <value>Ошибки авторизации</value>
+  </data>
+  <data name="WelcomeTitle" xml:space="preserve">
+    <value>Добро пожаловать в Neuround.Store</value>
+  </data>
+  <data name="DashboardRunning" xml:space="preserve">
+    <value>Панель управления Neuround.Store успешно запущена.</value>
+  </data>
+  <data name="DashboardDescription" xml:space="preserve">
+    <value>Здесь будет размещаться информация о состоянии системы, пользователях, авторизации и активности.</value>
+  </data>
+  <data name="ApiConnectionPending" xml:space="preserve">
+    <value>Подключение к Neuround.Store API будет реализовано на следующем этапе разработки.</value>
+  </data>
+  <data name="SystemStatus" xml:space="preserve">
+    <value>Состояние системы</value>
+  </data>
+  <data name="WebRunning" xml:space="preserve">
+    <value>Neuround.Store.Web запущен</value>
+  </data>
+  <data name="ApiNotConnected" xml:space="preserve">
+    <value>Neuround.Store API не подключён</value>
+  </data>
+  <data name="StatisticsUnavailable" xml:space="preserve">
+    <value>Статистика недоступна</value>
+  </data>
+</root>

@@ -1,7 +1,9 @@
 
+using Neuround.Store.Api.Inventory;
+
 namespace Neuround.Store.Api.Entities;
 
-public class AuditLogEntry
+public class AuditLogEntry : IAppendOnly
 {
     public Guid Id { get; set; } = Guid.NewGuid();
 

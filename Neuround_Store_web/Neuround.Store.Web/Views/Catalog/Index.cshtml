@@ -1,0 +1,69 @@
+@model ListPage
+@inject IStringLocalizer<SharedResource> Localizer
+@{
+    var key = Model.Catalog.Key;
+    var columns = Model.Catalog.Fields.Where(f => f.InList).ToList();
+    ViewData["Title"] = Localizer[Model.Catalog.Title].Value;
+}
+@if (TempData["Saved"] is not null)
+{
+    <div class="alert alert-success">@Localizer["Saved"]</div>
+}
+<div class="card">
+    <div class="card-header">
+        <form method="get" asp-action="Index" asp-route-key="@key" asp-antiforgery="false" class="d-flex flex-wrap gap-2 align-items-center">
+            <input class="form-control w-auto" name="search" value="@Model.Search" placeholder="@Localizer["Search"]" />
+            <label class="form-check mb-0">
+                <input class="form-check-input" type="checkbox" name="includeInactive" value="true" checked="@Model.IncludeInactive" />
+                @Localizer["ShowInactive"]
+            </label>
+            <button class="btn btn-outline-primary" type="submit">@Localizer["Find"]</button>
+            <a class="btn btn-primary ms-auto" asp-action="Edit" asp-route-key="@key">@Localizer["Create"]</a>
+        </form>
+    </div>
+    <div class="card-body table-responsive p-0">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    @foreach (var f in columns) { <th>@Localizer[f.Label]</th> }
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        @foreach (var f in columns)
+                        {
+                            var value = item[f.Name]?.ToString();
+                            <td>
+                                @if (f.Type == "bool") { @Localizer[value == "true" ? "Yes" : "No"] }
+                                else if (f.Type == "enum" && value is not null) { @Localizer[value] }
+                                else if (f.Lookup is not null && int.TryParse(value, out var refId))
+                                { @Model.Lookups[f.Lookup].GetValueOrDefault(refId, value) }
+                                else { @value }
+                            </td>
+                        }
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-key="@key"
+                               asp-route-id="@item["id"]!.ToString()">@Localizer["Edit"]</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer d-flex gap-2 align-items-center">
+        <span class="me-auto">@Localizer["Total"]: @Model.Total</span>
+        @if (Model.Page > 1)
+        {
+            <a class="btn btn-sm btn-outline-secondary" asp-action="Index" asp-route-key="@key" asp-route-page="@(Model.Page - 1)"
+               asp-route-search="@Model.Search" asp-route-includeInactive="@Model.IncludeInactive">&larr;</a>
+        }
+        @if (Model.Page * Model.PageSize < Model.Total)
+        {
+            <a class="btn btn-sm btn-outline-secondary" asp-action="Index" asp-route-key="@key" asp-route-page="@(Model.Page + 1)"
+               asp-route-search="@Model.Search" asp-route-includeInactive="@Model.IncludeInactive">&rarr;</a>
+        }
+    </div>
+</div>

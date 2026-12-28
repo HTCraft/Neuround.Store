@@ -1,0 +1,6 @@
+@model (Dictionary<int, string> Items, int? Selected)
+<option value="">—</option>
+@foreach (var item in Model.Items.OrderBy(x => x.Value))
+{
+    <option value="@item.Key" selected="@(item.Key == Model.Selected)">@item.Value</option>
+}

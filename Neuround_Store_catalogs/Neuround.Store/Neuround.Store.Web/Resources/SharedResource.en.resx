@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms</value>
+  </resheader>
+
+  <data name="ToggleNavigation" xml:space="preserve">
+    <value>Toggle navigation</value>
+  </data>
+  <data name="ToggleTheme" xml:space="preserve">
+    <value>Toggle theme</value>
+  </data>
+  <data name="SwitchToLightTheme" xml:space="preserve">
+    <value>Switch to light theme</value>
+  </data>
+  <data name="SwitchToDarkTheme" xml:space="preserve">
+    <value>Switch to dark theme</value>
+  </data>
+  <data name="Russian" xml:space="preserve">
+    <value>Русский</value>
+  </data>
+  <data name="English" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="Administrator" xml:space="preserve">
+    <value>Administrator</value>
+  </data>
+  <data name="SectionMain" xml:space="preserve">
+    <value>MAIN</value>
+  </data>
+  <data name="Dashboard" xml:space="preserve">
+    <value>Dashboard</value>
+  </data>
+  <data name="SectionManagement" xml:space="preserve">
+    <value>MANAGEMENT</value>
+  </data>
+  <data name="Users" xml:space="preserve">
+    <value>Users</value>
+  </data>
+  <data name="ComingSoon" xml:space="preserve">
+    <value>Coming soon</value>
+  </data>
+  <data name="RolesAndPermissions" xml:space="preserve">
+    <value>Roles and permissions</value>
+  </data>
+  <data name="SectionSystem" xml:space="preserve">
+    <value>SYSTEM</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="AllRightsReserved" xml:space="preserve">
+    <value>All rights reserved.</value>
+  </data>
+  <data name="DashboardTitle" xml:space="preserve">
+    <value>Dashboard</value>
+  </data>
+  <data name="ConfirmedAccounts" xml:space="preserve">
+    <value>Confirmed accounts</value>
+  </data>
+  <data name="ActiveSessions" xml:space="preserve">
+    <value>Active sessions</value>
+  </data>
+  <data name="AuthenticationErrors" xml:space="preserve">
+    <value>Authentication errors</value>
+  </data>
+  <data name="WelcomeTitle" xml:space="preserve">
+    <value>Welcome to Neuround.Store</value>
+  </data>
+  <data name="DashboardRunning" xml:space="preserve">
+    <value>Neuround.Store dashboard is up and running.</value>
+  </data>
+  <data name="DashboardDescription" xml:space="preserve">
+    <value>System status, users, authentication, and activity information will be displayed here.</value>
+  </data>
+  <data name="ApiConnectionPending" xml:space="preserve">
+    <value>Neuround.Store API integration will be implemented in the next development stage.</value>
+  </data>
+  <data name="SystemStatus" xml:space="preserve">
+    <value>System status</value>
+  </data>
+  <data name="WebRunning" xml:space="preserve">
+    <value>Neuround.Store.Web is running</value>
+  </data>
+  <data name="ApiNotConnected" xml:space="preserve">
+    <value>Neuround.Store API is not connected</value>
+  </data>
+  <data name="StatisticsUnavailable" xml:space="preserve">
+    <value>Statistics are unavailable</value>
+  </data>
+</root>

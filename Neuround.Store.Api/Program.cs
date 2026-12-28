@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using System.Globalization;
 using Neuround.Store.Api.Authorization;
 using Microsoft.AspNetCore.Authorization;
+using Neuround.Store.Api.Inventory;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -105,7 +106,8 @@ if (string.IsNullOrWhiteSpace(connectionString))
 
 builder.Services.AddDbContext<NeuroundStoreDbContext>(options =>
     options
-        .UseSqlServer(connectionString));
+        .UseSqlServer(connectionString)
+        .AddInterceptors(new AppendOnlyInterceptor()));
 
 builder.Services.AddHttpContextAccessor();
 

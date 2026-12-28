@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Neuround.Store.Web.Controllers;
 
+[Microsoft.AspNetCore.Authorization.AllowAnonymous]
 public class LanguageController : Controller
 {
     private static readonly HashSet<string> SupportedCultures =

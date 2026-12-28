@@ -1,0 +1,38 @@
+@model StockPage
+@inject IStringLocalizer<SharedResource> Localizer
+@{ ViewData["Title"] = Localizer["Stock"].Value; }
+<div class="card">
+    <div class="card-header">
+        <form method="get" asp-action="Index" asp-antiforgery="false" class="d-flex flex-wrap gap-2">
+            <select class="form-select w-auto" name="warehouseId" aria-label="@Localizer["Warehouse"]"><partial name="_Options" model="(Model.Names.Warehouses, Model.WarehouseId)" /></select>
+            <select class="form-select w-auto" name="productId" aria-label="@Localizer["Product"]"><partial name="_Options" model="(Model.Names.Products, Model.ProductId)" /></select>
+            <button class="btn btn-outline-primary" type="submit">@Localizer["Find"]</button>
+            <a class="btn btn-outline-success ms-auto" asp-action="Excel" asp-route-warehouseId="@Model.WarehouseId" asp-route-productId="@Model.ProductId">XLSX</a>
+        </form>
+    </div>
+    <div class="card-body table-responsive p-0">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>@Localizer["Sku"]</th><th>@Localizer["Product"]</th><th>@Localizer["Warehouse"]</th><th>@Localizer["Cell"]</th><th>@Localizer["Batch"]</th><th>@Localizer["ExpiresOn"]</th><th>@Localizer["SerialNumber"]</th><th>@Localizer["Quantity"]</th></tr></thead>
+            <tbody>
+                @foreach (var x in Model.Data.Items)
+                {
+                    <tr class="@(x.ExpiresOn < DateOnly.FromDateTime(DateTime.Today) ? "table-danger" : "")">
+                        <td>@x.Sku</td><td>@x.ProductName</td><td>@x.Warehouse</td><td>@x.Cell</td>
+                        <td>@x.Batch</td><td>@x.ExpiresOn?.ToShortDateString()</td><td>@x.SerialNumber</td><td>@x.Quantity.ToString("0.###")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="card-footer d-flex gap-2">
+        <span class="me-auto">@Localizer["Total"]: @Model.Data.Total</span>
+        @if (Model.Data.Page > 1)
+        {
+            <a class="btn btn-sm btn-outline-secondary" asp-action="Index" asp-route-page="@(Model.Data.Page - 1)" asp-route-warehouseId="@Model.WarehouseId" asp-route-productId="@Model.ProductId">&larr;</a>
+        }
+        @if (Model.Data.Page * Model.Data.PageSize < Model.Data.Total)
+        {
+            <a class="btn btn-sm btn-outline-secondary" asp-action="Index" asp-route-page="@(Model.Data.Page + 1)" asp-route-warehouseId="@Model.WarehouseId" asp-route-productId="@Model.ProductId">&rarr;</a>
+        }
+    </div>
+</div>
